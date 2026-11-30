@@ -1,41 +1,80 @@
-name: HQP one-time approved reel import
+name: HQP approved Instagram reel media transfer
+
 on:
   push:
-    paths: [social-media-requests/*.json]
+    paths:
+      - 'social-media-requests/*.json'
+
 permissions:
   contents: write
+
+concurrency:
+  group: hqp-approved-reel-transfer
+  cancel-in-progress: false
+
 jobs:
-  transfer:
+  import:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download with browser-compatible request
+        with:
+          persist-credentials: true
+
+      - name: Import approved Runway MP4 files
         run: |
           python3 - <<'PY'
-          import json, pathlib
-          d=json.loads(pathlib.Path("social-media-requests/2026-11-23_2026-11-29.json").read_text())
-          pathlib.Path("/tmp/video_url.txt").write_text(d["source_url"])
+          import json, pathlib, subprocess, urllib.parse, re
+
+          request_directory = pathlib.Path("social-media-requests")
+          output_directory = pathlib.Path("social-assets/reels")
+          output_directory.mkdir(parents=True, exist_ok=True)
+
+          for request_file in sorted(request_directory.glob("*.json")):
+              record = json.loads(request_file.read_text(encoding="utf-8"))
+              source = record["source_url"]
+              filename = record["output_name"]
+              parsed = urllib.parse.urlparse(source)
+              if parsed.scheme != "https" or parsed.hostname != "dnznrvs05pmza.cloudfront.net":
+                  raise ValueError("Unsupported source; expected approved Runway CDN")
+              if not re.fullmatch(r"HQP_[0-9]{8}-[0-9]{4}_approved_reel\.mp4", filename):
+                  raise ValueError("Unexpected media filename")
+
+              destination = output_directory / filename
+              if destination.exists() and destination.stat().st_size > 100_000:
+                  print(f"Already imported {filename}; clearing completed request")
+                  request_file.unlink()
+                  continue
+
+              partial = destination.with_suffix(".part")
+              command = [
+                  "curl", "--fail-with-body", "-L", "--retry", "2",
+                  "--silent", "--show-error",
+                  "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                  "-H", "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+                  "-H", "Accept-Language: en-US,en;q=0.9",
+                  "-H", "Sec-Fetch-Dest: document",
+                  "-H", "Sec-Fetch-Mode: navigate",
+                  "-H", "Sec-Fetch-Site: none",
+                  "-H", "Sec-Fetch-User: ?1",
+                  "-H", "Upgrade-Insecure-Requests: 1",
+                  "--output", str(partial), source
+              ]
+              subprocess.run(command, check=True)
+              b = partial.read_bytes()
+              if not 100_000 < len(b) < 100_000_000 or b[4:8] != b"ftyp":
+                  partial.unlink(missing_ok=True)
+                  raise ValueError("Source did not return a valid MP4")
+              partial.rename(destination)
+              request_file.unlink()
+              print(f"Validated {filename}: {len(b)} bytes")
           PY
-          URL="$(cat /tmp/video_url.txt)"
-          mkdir -p social-assets/reels
-          curl --fail-with-body -L --retry 1 --silent --show-error \
-            -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
-            -H 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8' \
-            -H 'Accept-Language: en-US,en;q=0.9' \
-            -H 'Sec-Fetch-Dest: document' -H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Site: none' -H 'Sec-Fetch-User: ?1' \
-            -H 'Upgrade-Insecure-Requests: 1' \
-            --output social-assets/reels/HQP_20261123-1129_approved_reel.mp4 "$URL"
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('social-assets/reels/HQP_20261123-1129_approved_reel.mp4')
-          b=p.read_bytes()
-          print('Media downloaded',len(b))
-          assert len(b)>100000 and b[4:8]==b'ftyp'
-          PY
-      - name: Commit approved reel
+
+      - name: Publish approved MP4
         run: |
           git config user.name "HQP Media Automation"
           git config user.email "actions@users.noreply.github.com"
-          git add social-assets/reels/HQP_20261123-1129_approved_reel.mp4
-          git commit -m "Store approved HQP reel for Metricool"
-          git push
+          git add -A social-assets/reels social-media-requests
+          if ! git diff --cached --quiet; then
+            git commit -m "Import approved HQP reel to public media"
+            git push
+          fi
