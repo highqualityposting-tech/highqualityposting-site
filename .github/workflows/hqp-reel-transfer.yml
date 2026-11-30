@@ -1,0 +1,41 @@
+name: HQP one-time approved reel import
+on:
+  push:
+    paths: [social-media-requests/*.json]
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download with browser-compatible request
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          d=json.loads(pathlib.Path("social-media-requests/2026-11-23_2026-11-29.json").read_text())
+          pathlib.Path("/tmp/video_url.txt").write_text(d["source_url"])
+          PY
+          URL="$(cat /tmp/video_url.txt)"
+          mkdir -p social-assets/reels
+          curl --fail-with-body -L --retry 1 --silent --show-error \
+            -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
+            -H 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8' \
+            -H 'Accept-Language: en-US,en;q=0.9' \
+            -H 'Sec-Fetch-Dest: document' -H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Site: none' -H 'Sec-Fetch-User: ?1' \
+            -H 'Upgrade-Insecure-Requests: 1' \
+            --output social-assets/reels/HQP_20261123-1129_approved_reel.mp4 "$URL"
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('social-assets/reels/HQP_20261123-1129_approved_reel.mp4')
+          b=p.read_bytes()
+          print('Media downloaded',len(b))
+          assert len(b)>100000 and b[4:8]==b'ftyp'
+          PY
+      - name: Commit approved reel
+        run: |
+          git config user.name "HQP Media Automation"
+          git config user.email "actions@users.noreply.github.com"
+          git add social-assets/reels/HQP_20261123-1129_approved_reel.mp4
+          git commit -m "Store approved HQP reel for Metricool"
+          git push
