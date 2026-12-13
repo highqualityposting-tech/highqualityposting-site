@@ -1,0 +1,23 @@
+{
+  "mode": "built-in imagegen",
+  "assets": [
+    {
+      "file": "cinema-basalt-portrait.webp",
+      "sourceDimensions": [
+        1024,
+        1536
+      ],
+      "prompt": "Photorealistic edge-to-edge near-black fractured basalt. Portrait 2:3, fine mineral grain, subtle cool grazing light. Match original basalt material, no bright cracks, text, borders or blur; SVG energy added separately."
+    },
+    {
+      "file": "cinema-city-portrait.webp",
+      "sourceDimensions": [
+        1024,
+        1536
+      ],
+      "prompt": "Photorealistic blue-hour Japanese urban aerial, portrait 2:3. Coherent boulevard leads bottom-to-top through dense apartment blocks; city fills all edges, no sky, black margins, tilt-shift, logos or invented data; vector routes added separately."
+    }
+  ],
+  "encoding": "WebP q91 method6, original dimensions retained",
+  "meaning": "Imagined brand scenery, not actual client delivery evidence"
+}
