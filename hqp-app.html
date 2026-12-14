@@ -65,7 +65,7 @@
   <meta name="format-detection" content="telephone=no">
 
   <title>HQPアプリ｜配布品質を可視化するポスティング業務管理アプリ</title>
-  <meta name="description" content="HQPアプリは、マンションマッピング、ルート作成、投函入力、未完了ルート管理、配布カレンダー、日報、タイムライン、PDF・Excel出力、共有URL、スタッフ・スポット招待までを一元管理するポスティング業務管理アプリです。iPhone向けに利用申請を受付中。申請後にApp StoreのダウンロードURLをご案内します。">
+  <meta name="description" content="HQPアプリは、マンションマッピング、ルート作成、投函入力、未完了ルート管理、配布カレンダー、日報、タイムライン、PDF・Excel出力、共有URL、スタッフ・スポット招待までを一元管理するポスティング業務管理アプリです。現在、新規のご利用受付を一時休止しております。">
   <meta name="keywords" content="HQPアプリ,HIGH QUALITY POSTINGアプリ,ポスティング管理アプリ,ポスティング業務管理,投函管理アプリ,配布管理アプリ,マンションマッピング,投函入力,日報PDF,投函タイムライン,共有URL,スタッフ管理,スポット管理,未完了ルート管理,配布カレンダー">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#07090d">
@@ -75,7 +75,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="HIGH QUALITY POSTING">
   <meta property="og:title" content="HQPアプリ｜配布品質を可視化するポスティング業務管理アプリ">
-  <meta property="og:description" content="地図・ルート・投函・日報・共有を、一つのデータでつなぐ。iPhone向けに利用申請を受付中。申請後にApp StoreのダウンロードURLをご案内します。">
+  <meta property="og:description" content="地図・ルート・投函・日報・共有を、一つのデータでつなぐ。現在、新規のご利用受付を一時休止しております。">
   <meta property="og:url" content="https://highqualityposting.jp/hqp-app.html">
   <meta property="og:image" content="https://highqualityposting.jp/logo.jpg">
 
@@ -2120,6 +2120,19 @@
 <script src="brand-upgrade.js" defer></script>
 <link rel="stylesheet" href="crystal-interface.css">
 <script src="crystal-interface.js" defer></script>
+<style>
+  #app-apply{scroll-margin-top:90px}
+  #access-notice{position:fixed;inset:0;margin:auto;width:min(92vw,520px);max-height:85vh;max-height:85dvh;padding:clamp(21px,5vw,38px);border:1px solid #466277;border-radius:22px;background:linear-gradient(145deg,#102637,#070e17);color:#eff8ff;overflow:auto;overscroll-behavior:contain}
+  #access-notice:not([open]){display:none}
+  #access-notice::backdrop{background:rgba(1,6,12,.82);backdrop-filter:blur(6px)}
+  #access-notice .application-box{display:block;text-align:left;background:none;border:none;padding:0;margin:0;box-shadow:none}
+  #access-notice .eyebrow{color:#9cdcff;font-size:12px;letter-spacing:.14em}
+  #access-notice h2{color:#fff;font-size:clamp(19px,4.7vw,26px);margin:12px 0;line-height:1.5;word-break: auto-phrase}
+  #access-notice p{color:#d0e0ee;line-height:1.85;font-size:15px;margin:14px 0}
+  #access-notice button{display:block;margin:24px auto 0;background:#bde5ff;color:#081824;border:0;border-radius:10px;font:inherit;font-weight:700;min-height:46px;width:100%;cursor:pointer}
+  #access-notice button:focus-visible{outline:2px solid white;outline-offset:4px}
+  html:has(#access-notice[open]){overflow:hidden}
+</style>
 </head>
 
 <body class="hqp-brand brand-app">
@@ -2168,20 +2181,20 @@
           </p>
 
           <div class="status-row" aria-label="対応プラットフォーム">
-            <span class="status-badge live">iPhone向け 利用申請受付中</span>
+            <span class="status-badge soon">新規受付 一時休止中</span>
 
           </div>
 
           <div class="trial-panel" id="trialOfferPanel">
-            <span class="trial-panel-kicker">REQUEST ACCESS / iPhone</span>
+            <span class="trial-panel-kicker">HQP APP NOTICE / iPhone</span>
             <strong>HQPアプリのご利用について</strong>
-            <p>現在、HQPアプリはiPhoneをご利用の方を対象に、利用申請を受け付けています。申請いただいた方へ、App StoreのダウンロードURLをご案内いたします。</p>
+            <p>機能改善と動作検証のため、新規のご利用受付を一時休止しております。</p>
             <details class="application-plan-terms"><summary>Starterの無料体験・更新条件</summary><p class="trial-terms"><b>14日間無料。</b>無料期間終了後は月額9,800円で自動更新されます。期間中にキャンセルできます。</p></details>
 
           </div>
 
           <div class="hero-actions">
-            <a class="btn btn-primary application-link" href="#app-apply" data-application-link>アプリの利用を申請する</a>
+            <a class="btn btn-primary application-link" href="#app-apply" data-application-link>利用申請の休止について</a>
             <a class="btn btn-secondary" href="#screens">実際の画面を見る</a>
             <a class="btn btn-secondary" href="#features">全機能を確認する</a>
             <a class="btn btn-secondary" href="index.html">ホームへ戻る</a>
@@ -2222,7 +2235,7 @@
           </div>
         </div>
       </div>
-    </section><div class="container"><nav class="upgrade-chapters" aria-label="必要な情報へ移動"><a href="#screens">実際の画面 ↗</a><a href="#plans">プラン ↗</a><a href="#features">機能一覧 ↗</a><a href="#app-apply">利用申請 ↗</a></nav></div>
+    </section><div class="container"><nav class="upgrade-chapters" aria-label="必要な情報へ移動"><a href="#screens">実際の画面 ↗</a><a href="#plans">プラン ↗</a><a href="#features">機能一覧 ↗</a><a href="#app-apply">受付状況 ↗</a></nav></div>
 
 <section class="section anchor" id="screens"><div class="container"><div class="section-head"><div><span class="eyebrow">EXPLORE THE FIELD</span><h2>知りたい業務から、<br>実際の画面へ。</h2></div><p>機能名を選択、または画面を左右にスワイプ。実際のHQPアプリ画面で配布管理の流れを確認できます。</p></div><div class="experience-deck" data-experience="アプリの実際の画面"><article class="experience-panel" data-label="管理者ページ">
 <div class="screen-feature-media">
@@ -2272,7 +2285,7 @@
 </article><article class="experience-panel" data-label="ホーム">
 <div class="screen-media"><img alt="HQPアプリのホーム画面" decoding="async" height="1850" loading="lazy" src="app-screen-home.png" width="850"/></div>
 <h3>ホーム</h3><p>管理機能・配布機能へ迷わず移動。</p>
-</article></div><a class="btn btn-primary" href="#app-apply">アプリの利用を申請する</a></div></section>
+</article></div><a class="btn btn-primary" href="#app-apply">利用申請の休止について</a></div></section>
     <div class="marquee-band" aria-hidden="true">
       <div class="marquee-track">
         <div class="marquee-item">MAPPING</div><div class="marquee-item">ROUTE DESIGN</div><div class="marquee-item">POSTING INPUT</div><div class="marquee-item">PROGRESS</div><div class="marquee-item">DAILY REPORT</div><div class="marquee-item">TIMELINE</div><div class="marquee-item">SHARE URL</div><div class="marquee-item">TEAM MANAGEMENT</div>
@@ -2649,13 +2662,13 @@
       <div class="container">
         <div class="final-cta reveal">
           <div>
-            <span class="eyebrow">REQUEST ACCESS</span>
+            <span class="eyebrow">HQP APP NOTICE</span>
             <h2>配布品質を、<br>会社の競争力へ。</h2>
-            <p data-trial-final-copy>現在、HQPアプリはiPhoneをご利用の方を対象に、利用申請を受け付けています。申請いただいた方へ、App StoreのダウンロードURLをご案内いたします。</p>
+            <p data-trial-final-copy>機能改善と動作検証のため、新規のご利用受付を一時休止しております。</p>
             <details class="application-plan-terms"><summary>Starterの無料体験・更新条件</summary><p class="trial-terms"><b>14日間無料。</b>無料期間終了後は月額9,800円で自動更新されます。期間中にキャンセルできます。</p></details>
           </div>
           <div class="final-actions">
-            <a class="btn btn-primary application-link" href="#app-apply" data-application-link>アプリの利用を申請する</a>
+            <a class="btn btn-primary application-link" href="#app-apply" data-application-link>利用申請の休止について</a>
             <a class="btn btn-secondary" href="#overview">ページ上部へ戻る</a>
             <a class="btn btn-secondary" href="index.html">ホームへ戻る</a>
             <a class="btn btn-secondary" href="index.html#contact">配布相談ページへ</a>
@@ -2663,7 +2676,17 @@
         </div>
       </div>
     </section>
-<section class="section application-section" id="app-apply"><div class="container"><div class="application-box"><span class="eyebrow">REQUEST ACCESS / iPhone</span><h2>HQPアプリのご利用について</h2><p>現在、HQPアプリはiPhoneをご利用の方を対象に、利用申請を受け付けています。申請いただいた方へ、App StoreのダウンロードURLをご案内いたします。</p><a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSfUvYfvGruPG_JeAz0ZkIg1mqJDM1xJ1FbSiyq0o8xR9tFK-A/viewform?usp=pp_url&entry.651202519=HQP%E3%82%A2%E3%83%97%E3%83%AA%E3%81%AE%E5%88%A9%E7%94%A8%E7%94%B3%E8%AB%8B%EF%BC%88iPhone%EF%BC%89%0A%E5%88%A9%E7%94%A8%E7%9B%AE%E7%9A%84%EF%BC%9A%0A%E3%81%94%E5%B8%8C%E6%9C%9B%E3%83%BB%E3%81%94%E8%B3%AA%E5%95%8F%EF%BC%9A" data-application-link>アプリの利用を申請する ↗</a><p class="small">既存のお問い合わせフォームへ移動します。「HQPアプリの利用申請（iPhone）」として、お名前・メールアドレス・利用目的をお送りください。HQPから個別にご案内します。</p></div></div></section>
+<section class="section application-section" id="app-apply" tabindex="-1">
+  <div class="container"><div class="application-box">
+    <span class="eyebrow">HQP APP / NOTICE</span>
+    <h2>新規利用申請の一時休止について</h2>
+    <p>HQPアプリにご関心をお寄せいただき、ありがとうございます。現在、機能改善と動作検証のため、新規のご利用受付を一時休止しております。</p>
+    <p>ご利用を検討中の皆さまには、ご不便をおかけし申し訳ございません。受付再開の際は、このページでお知らせいたします。</p>
+  </div></div>
+</section>
+<dialog id="access-notice" aria-labelledby="notice-title">
+  <form method="dialog"><button autofocus>閉じる</button></form>
+</dialog>
   </main>
 
 
@@ -2705,20 +2728,6 @@
       const isInfluencerReferral = tracking.utm_medium === 'influencer' && Boolean(tracking.utm_content);
       document.documentElement.dataset.referralType = isInfluencerReferral ? 'influencer' : 'standard';
 
-      if (isInfluencerReferral) {
-        document.querySelectorAll('[data-trial-kicker]').forEach((el) => { el.textContent = 'SPECIAL OFFER'; });
-        document.querySelectorAll('[data-trial-title]').forEach((el) => { el.textContent = '紹介からアクセスされた方へ、HQP Starterを14日間無料で。'; });
-        document.querySelectorAll('[data-trial-description]').forEach((el) => {
-          el.textContent = 'スタッフ共有・日報・タイムライン・配布カレンダーなど、Starterプランの対象機能を実際の配布業務でお試しいただけます。';
-        });
-        document.querySelectorAll('[data-trial-button-kicker]').forEach((el) => { el.textContent = 'SPECIAL OFFER'; });
-        document.querySelectorAll('[data-trial-button-label]').forEach((el) => { el.textContent = '14日間無料で試す'; });
-        document.querySelectorAll('[data-trial-final-kicker]').forEach((el) => { el.textContent = 'SPECIAL OFFER'; });
-        document.querySelectorAll('[data-trial-final-copy]').forEach((el) => {
-          el.textContent = '現在、HQPアプリはiPhoneをご利用の方を対象に、利用申請を受け付けています。申請いただいた方へ、App StoreのダウンロードURLをご案内いたします。';
-        });
-      }
-
       const analyticsPayload = (link) => ({
         link_location: link.dataset.location || 'unknown',
         visitor_type: isInfluencerReferral ? 'influencer' : 'standard',
@@ -2729,9 +2738,21 @@
         transport_type: 'beacon'
       });
 
-      document.querySelectorAll('[data-application-link]').forEach(link => link.addEventListener('click', () => {
-        if (typeof gtag === 'function') gtag('event', 'app_application_click', analyticsPayload(link));
-      }));
+      const notice = document.getElementById('access-notice');
+      if (typeof notice.showModal === 'function') {
+        const copy = document.querySelector('#app-apply .application-box').cloneNode(true);
+        copy.querySelector('h2').id = 'notice-title';
+        notice.prepend(copy);
+        document.querySelectorAll('a[href="#app-apply"]').forEach(link => {
+          link.setAttribute('aria-haspopup', 'dialog');
+          link.addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            notice.showModal();
+            if (typeof gtag === 'function') gtag('event', 'app_pause_notice_view', analyticsPayload(link));
+          });
+        });
+      }
 
       const progress = document.getElementById('scrollProgress');
       const updateProgress = () => {
