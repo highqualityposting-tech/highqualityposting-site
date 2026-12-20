@@ -34,6 +34,11 @@
   };
   window.hqpTrack = track;
 
+  // One interaction per page, excluding the initial calculation and any quantities.
+  document.querySelector('#estimate .estimate-ui')?.addEventListener('input', () => {
+    track('estimate_calculator_start');
+  }, { once: true });
+
   document.addEventListener('click', (event) => {
     try {
       const link = event.target.closest?.('a[href]');
