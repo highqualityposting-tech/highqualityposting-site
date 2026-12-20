@@ -3,7 +3,10 @@
   const host=location.hostname, local=['localhost','127.0.0.1'].includes(host);
   const production=['highqualityposting.jp','www.highqualityposting.jp','highqualityposting-site.vercel.app'].includes(host);
   const destinations={posting:production?'https://highqualityposting.jp/':location.origin+'/',app:production?'https://highqualityposting.jp/hqp-app.html':location.origin+'/hqp-app.html',studio:production?'https://hqp-onepage-production-system.vercel.app/homepage-production':local?'http://localhost:8014/homepage-production':'https://hqp-studio-brand-preview.vercel.app/homepage-production'};
-  document.querySelectorAll('a[href]').forEach(a=>{const u=new URL(a.href,location.href);let key=a.dataset.brandDestination||a.dataset.chapter;
+  document.querySelectorAll('a[href]').forEach(a=>{
+    // Keep fragment links on the current document, including www and campaign parameters.
+    if (a.getAttribute('href')?.startsWith('#')) return;
+    const u=new URL(a.href,location.href);let key=a.dataset.brandDestination||a.dataset.chapter;
     if(!key&&['highqualityposting.jp','www.highqualityposting.jp'].includes(u.hostname)){if(u.pathname==='/'||u.pathname==='/index.html')key='posting';if(u.pathname==='/hqp-app.html')key='app';}
     if(u.pathname==='/homepage-production'&&u.hostname.endsWith('.vercel.app'))key='studio';
     if(key&&destinations[key]){a.href=destinations[key]+u.hash;a.removeAttribute('target');}
