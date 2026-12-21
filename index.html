@@ -1,7 +1,27 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8"><style>
+html[data-first-curtain],html[data-hqp-opening]{background:#000!important}
+html:is([data-first-curtain],[data-hqp-opening]) body>:not([data-hqp-opening-overlay],#hqp-opening-shell,script,style,link){
+ visibility:hidden!important;clip-path:inset(100%)!important;opacity:0!important;transition:none!important;pointer-events:none!important}
+html[data-hqp-opening] body>[data-hqp-opening-overlay]{background-color:#000!important;z-index:2147483002!important}
+html[data-first-curtain] body::after,html[data-hqp-opening] body::after,html[data-hqp-reveal] body::after{
+ content:""!important;position:fixed!important;inset:0!important;background:#000!important;opacity:1!important;pointer-events:none!important;z-index:2147482999!important;transform:translateZ(0)}
+html[data-hqp-reveal]:not([data-hqp-opening]) body::after{opacity:0!important;transition:opacity .38s ease!important}
+</style><script>(()=>{const root=document.documentElement;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+if(!location.hash)history.scrollRestoration='manual';
+let token=0,initial=true;
+function cover(){token++;root.removeAttribute('data-hqp-reveal');root.setAttribute('data-first-curtain','');}
+function reveal(){const id=++token;if(initial&&!location.hash)window.scrollTo({top:0,behavior:'instant'});initial=false;
+requestAnimationFrame(()=>requestAnimationFrame(()=>{if(id!==token)return;
+root.setAttribute('data-hqp-reveal','');root.removeAttribute('data-first-curtain');
+setTimeout(()=>{if(id===token)root.removeAttribute('data-hqp-reveal')},500)}))}
+cover();
+new MutationObserver(()=>{if(root.hasAttribute('data-hqp-opening'))cover();else reveal()}).observe(root,{attributes:true,attributeFilter:['data-hqp-opening']});
+addEventListener('DOMContentLoaded',()=>{if(!root.hasAttribute('data-hqp-opening'))reveal()},{once:true});
+setTimeout(()=>{if(root.hasAttribute('data-first-curtain')&&!root.hasAttribute('data-hqp-opening'))reveal()},5000);
+})();</script>
   <!-- First-paint opening gate; intentionally inline and independent of deferred scripts. -->
   <style>#hqp-opening-shell{display:none}html[data-hqp-opening]{overflow:hidden!important}html[data-hqp-opening] body{overflow:hidden!important}html[data-hqp-opening="pending"]::before{content:"";position:fixed;inset:0;background:#000;z-index:2147483000}html[data-hqp-opening="pending"] #hqp-opening-shell{display:block;position:fixed;inset:0;background:#000;color:#eaf4ff;z-index:2147483001}#hqp-opening-shell button{position:absolute;right:24px;bottom:max(24px,env(safe-area-inset-bottom));padding:16px 24px;border:1px solid #a9d9ef;background:#000;color:#eaf4ff;font:500 12px/1.5 sans-serif;cursor:pointer}#hqp-opening-shell button:focus-visible{outline:2px solid #fff;outline-offset:4px}@media(prefers-reduced-motion:reduce){html[data-hqp-opening="pending"]::before,html[data-hqp-opening="pending"] #hqp-opening-shell{display:none}}</style>
   <script>(() => {
@@ -4283,7 +4303,7 @@
   }
 </style>
 <script defer src="/field-demo.js"></script>
-</head>
+<link rel="stylesheet" href="/hqp-film-1222/edition.css"><script defer src="/hqp-film-1222/edition.js"></script><script defer src="/hqp-film-1222/cinema.js"></script></head>
 
 <body class="hqp-brand brand-posting">
 <div id="hqp-opening-shell" role="dialog" aria-modal="true" aria-label="オープニング準備中"><button type="button" data-hqp-opening-skip>スキップ ↗</button></div>
