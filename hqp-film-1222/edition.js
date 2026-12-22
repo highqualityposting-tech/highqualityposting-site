@@ -1,98 +1,108 @@
 (()=>{
+'use strict';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function init(){
-const m=document.querySelector('main'),w=m.matches('.homepage-page'),a=document.body.matches('.brand-app'),p=!w&&!a;
-const S=[...m.querySelectorAll(':scope>section')],hero=S[0],red=matchMedia('(prefers-reduced-motion:reduce)');
-if(m.classList.contains('ed')||S.length!==(p?16:a?15:12))return;
-m.classList.add('ed',w?'we':a?'ap':'po')
-const go=e=>e.scrollIntoView({behavior:red.matches?'instant':'smooth',block:'start'});
-function node(cls,content,tag='div'){let n=document.createElement(tag);n.className=cls;n.innerHTML=content;return n}
-const registry=new Map()
-function compact(selectors,label,at){
-const parts=[...hero.querySelectorAll(selectors)],pos=hero.querySelector(at);if(!parts.length||!pos)return;
-const b=node('more',label,'button');b.type='button';pos.after(b)
-function set(on){parts.forEach(x=>x.classList.toggle('ed-off',!on));b.setAttribute('aria-expanded',on);b.textContent=on?'説明を閉じる':label}
-b.onclick=()=>set(b.getAttribute('aria-expanded')!=='true');set(false)
+ const m=document.querySelector('main');if(!m||m.classList.contains('ed'))return;
+ const w=m.matches('.homepage-page'),a=document.body.matches('.brand-app'),p=!w&&!a;
+ const S=[...m.querySelectorAll(':scope>section')],hero=S[0];
+ if(S.length!==(p?16:a?15:12))return;
+ m.classList.add('ed',w?'we':a?'ap':'po','hqp-editorial');
+ const registry=new Map();
+ const go=el=>el?.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
+ function el(tag,cls,html=''){const n=document.createElement(tag);n.className=cls;n.innerHTML=html;return n}
+ function insert(before,cls,html){const n=el('section','original-module '+cls,html);S[before].before(n);return n}
+ function revealPanel(s,on){s.classList.toggle('ed-off',!on);if(on)requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))}
+ function details(container,groups){
+  for(const [name,...ids] of groups){
+   const sections=ids.map(i=>S[i]);if(sections.some(x=>!x))continue;
+   const b=el('button','original-disclosure',name);b.type='button';container.append(b);
+   sections.forEach((s,i)=>{s.id||='ed-panel-'+ids[i];s.classList.add('exp')});
+   const set=on=>{sections.forEach(s=>revealPanel(s,on));b.setAttribute('aria-expanded',String(on))};
+   b.setAttribute('aria-controls',sections.map(s=>s.id).join(' '));
+   b.addEventListener('click',()=>{const on=b.getAttribute('aria-expanded')!=='true';set(on);if(on)go(sections[0])});
+   const back=el('button','return-ed','閉じて戻る');back.type='button';sections.at(-1).append(back);
+   back.onclick=()=>{set(false);b.focus({preventScroll:true});go(b)};
+   sections.forEach(s=>registry.set(s,()=>set(true)));set(false);
+  }
+ }
+ function compact(selectors,label,at){
+  const parts=[...hero.querySelectorAll(selectors)],pos=hero.querySelector(at);if(!parts.length||!pos)return;
+  const b=el('button','more original-disclosure',label);b.type='button';pos.after(b);
+  const set=on=>{parts.forEach(x=>x.classList.toggle('ed-off',!on));b.setAttribute('aria-expanded',String(on));b.textContent=on?'詳細を閉じる':label};
+  b.onclick=()=>set(b.getAttribute('aria-expanded')!=='true');set(false);
+ }
+ function setHeading(markup){const h=hero.querySelector('h1');if(h)h.innerHTML=markup}
+ function title(s,copy){const h=s.querySelector('h2');if(h)h.textContent=copy}
+ function expandImage(src,alt){
+  const dlg=el('dialog','hqp-enlarge','<button type="button" autofocus>閉じる ×</button><img alt="">');
+  dlg.setAttribute('aria-label',alt);dlg.querySelector('img').src=src;dlg.querySelector('img').alt=alt;
+  document.body.append(dlg);dlg.onclick=e=>{if(e.target===dlg||e.target.closest('button'))dlg.close()};dlg.addEventListener('close',()=>dlg.remove());dlg.showModal();
+ }
+ function selectable(root,items,initial,render){
+  const bar=root.querySelector('[data-select]');const buttons=items.map((item,i)=>{
+   const b=el('button','select-item',item[0]);b.type='button';bar.append(b);b.onclick=()=>pick(i);return b;
+  });
+  function pick(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));render(items[i],i)}
+  pick(initial);
+ }
+ if(p){
+  setHeading('<span class="headline-main">マンション専門の<br>ポスティング。</span><span class="headline-accent">投函した建物まで報告します。</span>');
+  hero.querySelector('.eyebrow').textContent='北九州・福岡・熊本・久留米';
+  for(const n of m.querySelectorAll('[data-counter="100"]')){n.removeAttribute('data-counter');n.parentElement.innerHTML='<strong>1,000枚</strong><span>最低配布枚数</span>'}
+  hero.querySelector('.hero-copy').before(el('p','terse','分譲マンション限定 1枚5円（税込）。<br>配布後は日報と投函タイムラインで、実際の記録をご確認いただけます。'));
+  compact('.hero-proof-row,.hero-points,.hero-visual,.hero-copy,.micro-note','配布対象・記録の詳細','.hero-actions');
+  title(S[1],'マンション配布の設計と記録');title(S[2],'お渡しする報告資料');title(S[4],'マンションを一棟ずつ指定する');title(S[5],'配布単価と概算');title(S[6],'目的から配布エリアを決める');title(S[8],'現場で使うHQPアプリ');title(S[12],'お客様専用ページで進めるホームページ制作');title(S[14],'チラシのQRコードからホームページへ');
+  const proof=insert(1,'posting-proof','<div class="proof-spread"><div class="proof-text"><h2>配布が終わったら、<br>建物名で確認できます。</h2><p>マンションごとの投函枚数と入力時刻。現場の記録を、お客様にも確認できる形で共有します。</p><div class="proof-switch" data-select aria-label="報告画面を選択"></div><div class="proof-explain" aria-live="polite"></div><div class="related-links"></div></div><figure class="proof-image"><button type="button" class="image-zoom" aria-label="報告画面を拡大"><img alt=""></button><figcaption>HQPアプリの画面例 · タップで拡大</figcaption></figure></div>');
+  const examples=[['日報','app-screen-daily-report-detail.png','日報詳細','棟名と投函枚数を一覧で確認。日報をPDF・Excel・共有URLでお渡しできます。'],['地図','app-screen-posting-map.png','投函タイムラインマップ','投函入力を行った地点を地図で確認。ピンはアプリに入力した時点の位置です。'],['時系列','app-screen-timeline-detail.png','投函タイムライン','勤務開始・終了と、建物ごとの投函入力履歴を時系列で確認できます。']];
+  selectable(proof,examples,0,item=>{const img=proof.querySelector('img');img.src=item[1];img.alt=item[2];proof.querySelector('.proof-explain').textContent=item[3];proof.querySelector('.image-zoom').onclick=()=>expandImage(item[1],item[2])});
+  details(proof.querySelector('.related-links'),[['配布前の設計',1],['報告資料の詳細',2],['HQPアプリの運用',3]]);
+  const fees=insert(4,'posting-rates','<div class="posting-rates-head"><h2>配布料金</h2><p>配布対象によって単価が変わります。通常配布は1,000枚から、戸建ては対象外です。</p></div><div class="rate-ledger"><div><span>分譲マンション限定</span><strong>5<small>円／枚</small></strong></div><div><span>賃貸を含む集合住宅</span><strong>7<small>円／枚</small></strong></div><div><span>個別指定マンション</span><strong>7<small>円〜／枚</small></strong></div></div><p class="rate-note">税込。個別指定は通常配布料金に＋2円〜、指定配布対象分のみ。物件数・所在地・配布条件に応じてお見積りします。</p><div class="rate-calculator"><div><label for="editorial-plan">配布対象</label><select id="editorial-plan"><option value="5" selected>分譲マンション限定</option><option value="7">賃貸を含む集合住宅</option><option value="specified">個別指定マンション</option></select></div><div><label for="editorial-count">枚数</label><input id="editorial-count" type="number" inputmode="numeric" min="1000" step="1" value="1000"></div><output aria-live="polite"></output></div><div class="related-links rates-more"></div>');
+  const calculate=()=>{const count=Number(fees.querySelector('input').value),plan=fees.querySelector('select').value,value=count*(plan==='5'?5:7);fees.querySelector('output').textContent=Number.isSafeInteger(value)&&Number.isInteger(count)&&count>=1000?value.toLocaleString('ja-JP')+'円'+(plan==='specified'?'〜':'')+'（税込概算）':'1,000以上の整数を入力'};
+  fees.addEventListener('input',calculate);calculate();
+  details(fees.querySelector('.related-links'),[['マンション個別指定の条件',4],['複数プランをまとめて計算',5],['目的別の配布例',6],['配布対応エリア',7]]);
+  const local=insert(8,'posting-local','<div><h2>どの街へ、<br>何枚届けるか。</h2><p>地域、部数、時期。決まっているところからご相談ください。</p><div class="city-list"><span>北九州</span><span>福岡</span><span>熊本</span><span>久留米</span></div></div><div class="related-links"></div>');
+  details(local.querySelector('.related-links'),[['配布管理の考え方',8],['ご依頼から報告まで',9]]);
+  const about=insert(10,'posting-about','<div><h2>配布会社が、自社の手で開発したアプリ。</h2><p>地図、投函記録、日報を実際の業務で使いながら開発・運営しています。</p><a class="btn btn-primary" href="/hqp-app.html#screens">HQPアプリの画面を見る</a></div><div class="related-links"></div>');
+  details(about.querySelector('.related-links'),[['活動レポート',10],['代表紹介',11],['ホームページ制作の仕組み',12],['配布についてのご質問',13],['チラシからホームページへの導線',14]]);
+ }else if(a){
+  setHeading('<span class="line">投函記録が、</span><span class="line accent">そのまま日報になる。</span>');
+  const img=hero.querySelector('.app-mobile-lead figcaption');if(img)img.textContent='HQPアプリ 実際のマップ画面';
+  compact('.trial-panel,.hero-proof-grid,.visual-shell,.hero-lead','ご利用条件・アプリの概要','.hero-actions');
+  title(S[1],'その他のアプリ画面');title(S[2],'配布管理で起こる課題');title(S[4],'配布前・配布中・配布後の機能');title(S[5],'利用する業種');title(S[6],'ルート作成から報告までの6工程');title(S[7],'無料機能');title(S[8],'有料機能');title(S[10],'チーム規模別のプラン');title(S[13],'無料体験・更新条件');
+  const stage=insert(1,'app-console','<div class="app-console-head"><h2>配布の仕事を、画面で追う。</h2><p>操作を選ぶと、対応するHQPアプリの画面が表示されます。</p></div><div class="console-shell"><div class="console-rail" data-select aria-label="業務工程"></div><figure class="console-visual"><button type="button" class="image-zoom" aria-label="アプリ画面を拡大"><img alt=""></button><figcaption>HQPアプリの画面例 · タップで拡大</figcaption></figure><div class="console-description" aria-live="polite"><span class="console-count"></span><h3></h3><p></p><div class="console-next"><button type="button">前へ</button><button type="button">次へ</button></div></div></div><div class="related-links app-next-links"></div>');
+  const steps=[
+   ['建物を探す','app-screen-overall-mapping.png','地図から対象の建物を探す','分譲・賃貸などを地図で確認。検索や条件フィルターで配布対象を絞り込めます。'],
+   ['ルートを作る','app-screen-favorite-route.png','配布対象をルートにまとめる','対象建物を選び、配布ルートを保存。繰り返し利用するルートも管理できます。'],
+   ['案件別に整理','app-screen-favorite-route.png','クライアント別に整理する','案件ごとのルートをフォルダーにまとめ、管理しやすくします。'],
+   ['担当者へ共有','app-screen-admin.png','担当者にルートを共有する','スタッフ、スポットに案件単位で共有。権限に応じた操作ができます。'],
+   ['現場で入力','app-screen-delivery-map.png','建物ごとに投函枚数を入力','入力時の時刻・位置を記録し、配布の進捗も確認できます。'],
+   ['結果を報告','app-screen-daily-report-detail.png','入力した記録を報告へ','日報・タイムラインを確認し、PDF・Excel・共有URLで外部へ報告できます。']
+  ];
+  selectable(stage,steps,0,(item,i)=>{const img=stage.querySelector('img');img.src=item[1];img.alt=item[2];stage.querySelector('.console-count').textContent='工程 '+(i+1)+' / 6';stage.querySelector('.console-description h3').textContent=item[2];stage.querySelector('.console-description p').textContent=item[3];const [prev,next]=stage.querySelectorAll('.console-next button');prev.disabled=i===0;next.disabled=i===5;prev.onclick=()=>stage.querySelectorAll('[data-select] button')[i-1]?.click();next.onclick=()=>stage.querySelectorAll('[data-select] button')[i+1]?.click();stage.querySelector('.image-zoom').onclick=()=>expandImage(item[1],item[2])});
+  details(stage.querySelector('.related-links'),[['全アプリ画面を見る',1],['配布管理の課題',2],['地図・ルートの基本機能',3]]);
+  const operations=insert(4,'app-operations','<h2>現場と管理者が見る、同じ記録。</h2><div class="operation-strip"><div><span>配布前</span><h3>ルートを決める</h3></div><div><span>配布中</span><h3>記録を残す</h3></div><div><span>配布後</span><h3>日報で共有</h3></div></div><div class="related-links"></div>');
+  details(operations.querySelector('.related-links'),[['配布前・中・後の機能',4],['業種別の使い方',5],['6工程の詳細',6]]);
+  const team=insert(7,'app-team','<div class="team-head"><h2>1人で使うか、会社で使うか。</h2><p>必要な権限と機能を、運用規模から比較してください。新規利用の受付は休止中です。</p></div><div class="team-matrix"><div><strong>1人</strong><span>LIGHT</span><p>個人・小規模運用</p></div><div><strong>5人</strong><span>STARTER</span><p>少人数チーム想定</p></div><div><strong>20人</strong><span>STANDARD</span><p>本格運用想定</p></div><div><strong>100人</strong><span>PRO</span><p>大規模運用想定</p></div></div><div class="related-links"></div>');
+  details(team.querySelector('.related-links'),[['無料機能',7],['会社管理機能',8],['管理者・スタッフの権限',9],['プランの詳細',10]]);
+  const support=insert(11,'app-support','<h2>利用前に確認すること</h2><div class="related-links"></div>');
+  details(support.querySelector('.related-links'),[['機能一覧',11],['よくある質問',12],['無料体験と更新条件',13]]);
+ }else{
+  setHeading('<span class="phrase">HQPの</span><span class="phrase">ホームページ制作。</span>');
+  const studioKicker=hero.querySelector('.homepage-eyebrow');if(studioKicker)studioKicker.textContent='ONEPAGE PRODUCTION';
+  compact('.homepage-hero-composition,.homepage-hero-bottom','デザインの完成イメージ','.homepage-actions');
+  title(S[1],'水葉 — デザインデモ');title(S[2],'お客様専用ページ');title(S[3],'制作費に含む内容');title(S[4],'業種ごとの掲載内容');title(S[5],'制作に向いている方');title(S[6],'ご相談から公開までの7工程');
+  const show=insert(1,'studio-feature','<div class="studio-feature-image"><img src="/brand/upgrade/suiha-estate.webp" alt="架空の宿・水葉の庭と建物"><div class="studio-feature-overlay"><span>自主制作　／　旅館のWebサイト</span><h2>水葉</h2><a class="homepage-button homepage-button-primary" href="/homepage-production/demo/suiha">サイトを体験する ↗</a></div></div><div class="studio-feature-caption"><div><h3>宿に着く前から、旅は始まる。</h3><p>写真の切り取り方、文字の間合い、画面を開く瞬間まで。架空の宿を題材に、サイト全体で空間の質感を伝えるデザインを制作しました。</p><small>自主制作のデザインデモです。受託実績ではありません。</small></div><div class="related-links"></div></div>');
+  details(show.querySelector('.related-links'),[['PC・スマホの表示を切り替えて見る',1]]);
+  const works=insert(2,'studio-works','<h2>自分たちが運営するWebサイト。</h2><div class="studio-work-grid"><a href="https://www.highqualityposting.jp/"><img src="https://www.highqualityposting.jp/upgrade-assets/posting-wide.webp" alt="HQPポスティングサイトのブランドビジュアル"><span>ポスティング事業 <b>↗</b></span></a><a href="https://www.highqualityposting.jp/hqp-app.html"><img src="https://www.highqualityposting.jp/upgrade-assets/app-wide.webp" alt="HQPアプリサイトのブランドビジュアル"><span>自社開発アプリ <b>↗</b></span></a></div>');
+  const craft=insert(2,'studio-craft','<div class="craft-intro"><h2>最初のデザインで、<br>妥協しない。</h2><p>方向性が決まってから本制作へ進みます。最初のイメージ調整は通常修正の回数に含めません。</p></div><div class="craft-numbers"><div><strong>3<span>案</span></strong><p>初稿デザインをご提案</p></div><div><strong>無制限</strong><p>方向性確定までのすり合わせ</p></div></div><div class="craft-workspace"><h3>素材のやり取りも、制作の進み具合も、専用ページで。</h3><div class="craft-progress"><span>素材提出</span><span>初稿確認</span><span>修正</span><span>最終承認</span><span>公開</span></div><div class="related-links"></div></div>');
+  details(craft.querySelector('.related-links'),[['お客様専用ページの仕組み',2],['制作費に含まれる内容',3],['業種別の掲載内容',4],['こんな方に向いています',5],['制作の7工程',6]]);
+  const price=insert(7,'studio-price','<div><h2>ホームページ制作費</h2><strong class="studio-price-number">88,000<span>円（税込）</span></strong><p>前金44,000円、最終承認後に44,000円。初稿3案と、方向性確定までの無制限のすり合わせを含みます。</p><p>方向性確定後の通常修正は'+m.dataset.includedRevisions+'回まで無料です。</p><a class="homepage-button homepage-button-primary" href="#apply">制作について相談する</a></div><div class="related-links"></div>');
+  details(price.querySelector('.related-links'),[['料金の内訳',7],['公開後の維持費・管理費',8],['修正と管理の条件',9],['よくある質問',10]]);
+ }
+ function hashOpen(hash,scroll){if(!hash)return;const id=hash.slice(1),t=document.getElementById(id);if(!t)return;const open=registry.get(t.closest('section.exp'));if(open){open();if(scroll)requestAnimationFrame(()=>go(t))}}
+ document.addEventListener('click',e=>{const h=e.target.closest('a[href]')?.getAttribute('href');if(h?.startsWith('#'))hashOpen(h,false)},true);
+ addEventListener('hashchange',()=>hashOpen(location.hash,true));hashOpen(location.hash,true);
 }
-if(p){
- hero.querySelector('.eyebrow').textContent='北九州・福岡・久留米・熊本'
- for(let n of m.querySelectorAll('[data-counter="100"]')){n.removeAttribute('data-counter');n.parentElement.innerHTML='<strong>1,000枚</strong><span>最低配布枚数</span>'}
- hero.querySelector('.hero-copy').before(node('terse','分譲限定は1枚5円、賃貸を含むと7円。<br>通常配布・税込、1,000枚から。','p'))
- compact('.hero-proof-row,.hero-points,.hero-visual,.hero-copy,.micro-note','対象地域と配布の仕組み','.hero-actions')
-}else if(a){
- compact('.trial-panel,.hero-proof-grid,.visual-shell,.hero-lead','利用条件と画面イメージ','.hero-actions')
-}else{
- compact('.homepage-hero-composition,.homepage-hero-bottom','自主制作のデザインを見る','.homepage-actions')
-}
-const seen=new Set()
-function chapter(before,num,label,title,lead,groups,insert='',scenic=false){
-const wrap=node('chapter'+(scenic?' scenic':''),'<div class="lineup"><div><small>'+num+'　／　'+label+'</small><h2>'+title+'</h2><p>'+lead+'</p></div><div class="ed-side">'+insert+'</div></div>')
-S[before].before(wrap);const side=wrap.querySelector('.ed-side')
-if(groups.length){
-const rows=node('rows','');side.append(rows)
-for(const [name,...ids] of groups){
- const b=node('rowlink',name,'button');b.type='button';rows.append(b)
- const sections=ids.map(i=>S[i]);sections.forEach((s,k)=>{seen.add(ids[k]);s.id||='ed-panel-'+ids[k];s.classList.add('exp')})
- function set(on){for(let s of sections)s.classList.toggle('ed-off',!on);b.setAttribute('aria-expanded',on);if(on)requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))}
- b.setAttribute('aria-controls',sections.map(s=>s.id).join(' '));b.onclick=()=>{let on=b.getAttribute('aria-expanded')!=='true';set(on);if(on)go(sections[0])}
- const end=node('return-ed',name+'を閉じる　−','button');end.type='button';sections.at(-1).append(end);end.onclick=()=>{set(false);b.focus({preventScroll:true});go(wrap)}
- sections.forEach(s=>registry.set(s,()=>set(true)));set(false)
-}}
-return wrap
-}
-function options(parent,list){
-let bar=node('picks',''),ans=node('answer','','p');ans.setAttribute('aria-live','polite')
-parent.append(bar,ans)
-list.forEach(([name,copy],i)=>{const b=node('',name,'button');bar.append(b);b.onclick=()=>{for(let t of bar.children)t.setAttribute('aria-pressed',t===b);ans.innerHTML=copy};if(!i)b.click()})
-}
-function slides(parent,items,follow=false){
-const seq=node('seq',''),nav=node('stage','<span></span><button aria-label="前へ">←</button><button aria-label="次へ">→</button>');parent.append(seq,nav)
-items.forEach(([h,t],i)=>seq.append(node('','<small>0'+(i+1)+' / 0'+items.length+'</small><strong>'+h+'</strong><p>'+t+'</p>')))
-let cur=0,manual=false
-const buttons=nav.querySelectorAll('button')
-function update(){cur=Math.max(0,Math.min(items.length-1,Math.round(seq.scrollLeft/(seq.children[0].offsetWidth+12))));nav.firstChild.textContent=(cur+1)+' / '+items.length;buttons[0].disabled=!cur;buttons[1].disabled=cur===items.length-1}
-function jump(i){seq.scrollTo({left:(seq.children[0].offsetWidth+12)*i,behavior:red.matches?'instant':'smooth'})}
-buttons.forEach((el,i)=>el.onclick=()=>{manual=true;jump(cur+(i?1:-1))});seq.onscroll=update;seq.onpointerdown=()=>manual=true;update()
-if(follow&&!red.matches){let last=0;addEventListener('scroll',()=>{if(manual)return;const y=seq.getBoundingClientRect().top,k=Math.max(0,Math.min(items.length-1,Math.floor((.8-y/innerHeight)*items.length/.65)));if(last!==k){last=k;jump(k)}},{passive:true})}
-}
-if(p){
-const r=chapter(1,'01','配布報告','一棟ごとに、<br>何枚届いたか。','日報で枚数を、タイムラインマップで入力地点を確認できます。',[['配布前の設計',1],['配布後の確認方法',2],['自社アプリの画面',3]],'<div class="doc sheet"></div>',true)
-const deck=r.querySelector('.sheet')
-const sheets=[
-'<small>01　日報</small><strong>棟名と枚数を照らす</strong><p>棟名　　　　枚数　　　投函入力時刻<br>Ａ棟　　　　32枚　　　13:15<br>Ｂ棟　　　　48枚　　　13:32</p><p class="stamp">時刻はアプリに入力した時点のものです。</p>',
-'<small>02　タイムラインマップ</small><button type="button" class="mapzoom" aria-haspopup="dialog"><img src="/app-screen-posting-map.png" width="1206" height="2452" alt="HQPアプリの投函マップ。赤いピンが投函入力地点です。"><span>画面を拡大する ↗</span></button><p class="stamp">配達員が投函を入力した時点の位置を表示します。</p>']
-const zoom=node('hqp-enlarge','<button type="button" autofocus>閉じる ×</button><img src="/app-screen-posting-map.png" alt="HQPアプリの投函マップ">','dialog')
-zoom.setAttribute('aria-label','タイムラインマップ')
-document.body.append(zoom)
-zoom.onclick=e=>{if(e.target===zoom||e.target.closest('button'))zoom.close()}
-deck.addEventListener('click',e=>{if(e.target.closest('.mapzoom'))zoom.showModal()})
-let i=0,start;function flip(){deck.innerHTML=sheets[i];const b=node('rowlink',i?'日報に戻る':'地図に切り替える','button');b.style.setProperty('font-size','14px');deck.append(b);b.onclick=()=>{i=1-i;flip();deck.lastChild.focus({preventScroll:true})}}
-flip();deck.ontouchstart=e=>start=e.touches[0].clientX;deck.ontouchend=e=>{if(Math.abs(e.changedTouches[0].clientX-start)>45){i=1-i;flip()}}
-const calc=chapter(4,'02','配布料金','届けたい住まいを<br>選んで概算。','通常配布は1,000枚から。戸建ては対象外です。',[['マンションの個別指定',4],['複数条件で料金を計算',5],['目的別の配布例',6],['配布エリア一覧',7]])
-const form=node('doc','<label>対象と枚数<select style="display:block;width:100%;padding:12px;color:white;background:#122537;margin:10px 0"><option value="5">分譲マンション限定</option><option value="7">賃貸を含む集合住宅</option></select></label><label>配布枚数<input type="number" inputmode="numeric" min="1000" step="1" value="1000" style="background:#122537;color:white;padding:12px;width:100%;margin:8px 0"></label><strong aria-live="polite"></strong><small>税込・通常配布の目安</small>')
-calc.querySelector('.lineup>div').append(form);form.oninput=()=>{let v=+form.querySelector('input').value;form.querySelector('strong').textContent=Number.isSafeInteger(v*7)&&Number.isInteger(v)&&v>=1000?(v*form.querySelector('select').value).toLocaleString()+' 円':'1,000以上の整数を入力'};form.oninput()
-chapter(8,'03','ご依頼の流れ','配る前に、<br>決めること。','地域、部数、時期。決まっていることからご相談ください。',[['配布管理の考え方',8],['相談から報告まで',9]],'',true)
-chapter(10,'04','自社の取り組み','配る人のために、<br>アプリをつくる。','配布の現場で使う地図と、報告に使う日報。HQPが自社で運営するアプリでご覧いただけます。',[['活動レポート',10],['代表・内堀瑚白について',11],['HP制作の専用ページ',12]],'<a class="rowlink" href="/hqp-app.html#screens">アプリの実際の画面を見る</a>')
-chapter(13,'05','ご相談の前に','よくあるご質問','対応地域や配布条件を確認できます。',[['配布についての質問',13],['チラシからHPへの導線',14]])
-}else if(a){
-chapter(1,'01','自社開発・運営','一棟の入力から、<br>日報まで。','地図で建物を選び、投函枚数を入力。報告する人は、その記録を日報から確認できます。',[['実際の画面を操作する',1],['配布管理の課題',2],['地図とルートの機能',3]],'<p class="stamp">機能を選ぶか、左右にスワイプして比較できます。</p>',true)
-const flow=chapter(4,'02','現場の流れ','今日の仕事を、<br>順にたどる。','配布前の準備から、報告を受け取るまで。',[['入力した情報の流れ',4],['業種ごとの使い方',5],['操作の全6ステップ',6]])
-slides(flow.querySelector('.lineup>div'),[['配布前','対象の建物を選び、ルートを作成。'],['配布中','建物ごとに投函枚数を入力。'],['配布後','日報とタイムラインを確認。']],true)
-let plans=chapter(7,'03','プラン選び','誰と使いますか。','新規利用の受付は現在休止中です。',[['無料で使える機能',7],['会社で使える機能',8],['権限の違い',9],['プランを比較',10]])
-options(plans.querySelector('.lineup>div'),[['ひとり','LIGHT　管理者1人での運用'],['少人数','STARTER　最大5人を想定'],['複数チーム','STANDARD　最大20人を想定<br>PRO　最大100人を想定']])
-chapter(11,'04','機能とサポート','使う前の確認。','気になる機能を選んで詳細を確認できます。',[['すべての機能',11],['よくある質問',12],['無料体験と更新条件',13]])
-}else{
-chapter(1,'01','自主制作　／　架空の宿「水葉」','泊まる前の、<br>静けさまで。','写真の中の余白に言葉を置きました。スマホと横長の画面で、景色の切り取り方を比べられます。',[['画面サイズを切り替えて見る',1]],'<a href="#design-demo" class="ed-demo"><img src="/brand/upgrade/suiha-estate.webp" alt="水葉のデザインデモを見る" style="width:100%;aspect-ratio:1.85;object-fit:cover"></a><p class="stamp">生成素材を使った自主制作です。受託実績には含みません。</p>',true)
-chapter(2,'02','制作実績　／　自社サイト','自分たちが、<br>使い続けるもの。','ここで紹介する2件は、HQPが運営する自社サービスのページです。',[],'<div class="work"><a href="/"><img src="/upgrade-assets/posting-wide.webp" alt="">ポスティング ↗<p>配布対象を選んで、その場で概算。</p></a><a href="/hqp-app.html"><img src="/upgrade-assets/app-wide.webp" alt="">HQPアプリ ↗<p>実際の画面をめくって使い方を確認。</p></a></div>')
-const plan=chapter(2,'03','制作内容','どんなページを<br>作りたいですか。','訪れた人が次にしたいことから、掲載順を決めます。',[['素材提出と確認の専用ページ',2],['制作に含まれる内容',3],['掲載できる項目',4],['こんな方に向いています',5]])
-options(plan.querySelector('.lineup>div'),[['お店','メニューと料金から予約先へ。'],['教室','対象学年と時間から体験申込みへ。'],['事業紹介','対応範囲を見て相談窓口へ。']])
-const flow=chapter(6,'04','制作の流れ','初稿を見て、<br>一緒に整える。','素材の提出や修正内容の確認は、お客様専用ページで進めます。',[['全7工程の詳細',6]],'',true)
-slides(flow.querySelector('.lineup>div'),[['ご相談','ページの目的と掲載内容を伺います。'],['専用ページ','確認用のページをご案内します。'],['素材提出','前金のお支払いと写真・ロゴの提出。'],['制作','構成とデザインを決め、スマホ表示を調整。'],['初稿確認','試作を操作しながら修正点を確認。'],['最終確認','承認後に残金をお支払い。'],['公開','入金確認後、公開設定を行います。']],true)
-chapter(7,'05','通常制作費　／　税込','88,000円','前金44,000円、最終承認後に44,000円。初稿後の無料修正は5回まで。公開後の管理条件もご確認ください。',[['料金の内訳',7],['公開後の維持費・管理費',8],['修正と管理の条件',9],['よくある質問',10]])
-}
-function reveal(hash,scroll){if(!hash)return;const t=document.getElementById(hash.slice(1));if(!t)return;const open=registry.get(t.closest('section.exp'));if(open){open();if(scroll)requestAnimationFrame(()=>go(t))}}
-document.addEventListener('click',e=>{const h=e.target.closest('a[href]')?.getAttribute('href');if(h?.startsWith('#'))reveal(h,false)},true)
-addEventListener('hashchange',()=>reveal(location.hash,true));reveal(location.hash,true)
-}
-function ready(){if(document.documentElement.hasAttribute('data-hqp-opening')){const mo=new MutationObserver(()=>{if(!document.documentElement.hasAttribute('data-hqp-opening')){mo.disconnect();init()}});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-hqp-opening']})}else init()}
-if(document.readyState==='complete')ready();else addEventListener('load',ready)
+function ready(){try{init()}catch(error){console.error('HQP editorial layout',error)}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
 })();
