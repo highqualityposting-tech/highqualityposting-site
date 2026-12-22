@@ -8,6 +8,9 @@ function init(){
  if(S.length!==(p?16:a?15:12))return;
  m.classList.add('ed',w?'we':a?'ap':'po','hqp-editorial');
  const registry=new Map();
+ const postReview='https://highqualityposting-git-4d0830-highqualityposting-5571s-projects.vercel.app';
+ const studioReview='https://hqp-onepage-produc-git-7df2cb-highqualityposting-5571s-projects.vercel.app';
+ const isReview=location.hostname===new URL(w?studioReview:postReview).hostname;
  const go=el=>el?.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
  function el(tag,cls,html=''){const n=document.createElement(tag);n.className=cls;n.innerHTML=html;return n}
  function insert(before,cls,html){const n=el('section','original-module '+cls,html);S[before].before(n);return n}
@@ -98,6 +101,12 @@ function init(){
   details(craft.querySelector('.related-links'),[['お客様専用ページの仕組み',2],['制作費に含まれる内容',3],['業種別の掲載内容',4],['こんな方に向いています',5],['制作の7工程',6]]);
   const price=insert(7,'studio-price','<div><h2>ホームページ制作費</h2><strong class="studio-price-number">88,000<span>円（税込）</span></strong><p>前金44,000円、最終承認後に44,000円。初稿3案と、方向性確定までの無制限のすり合わせを含みます。</p><p>方向性確定後の通常修正は'+m.dataset.includedRevisions+'回まで無料です。</p><a class="homepage-button homepage-button-primary" href="#apply">制作について相談する</a></div><div class="related-links"></div>');
   details(price.querySelector('.related-links'),[['料金の内訳',7],['公開後の維持費・管理費',8],['修正と管理の条件',9],['よくある質問',10]]);
+ }
+ if(isReview){
+  for(const link of m.querySelectorAll('a[href]')){
+   const url=new URL(link.getAttribute('href'),location.href);
+   if(w&&['highqualityposting.jp','www.highqualityposting.jp'].includes(url.hostname)&&['/','/index.html','/hqp-app.html'].includes(url.pathname))link.href=postReview+(url.pathname==='/index.html'?'/':url.pathname)+url.hash;
+  }
  }
  function hashOpen(hash,scroll){if(!hash)return;const id=hash.slice(1),t=document.getElementById(id);if(!t)return;const open=registry.get(t.closest('section.exp'));if(open){open();if(scroll)requestAnimationFrame(()=>go(t))}}
  document.addEventListener('click',e=>{const h=e.target.closest('a[href]')?.getAttribute('href');if(h?.startsWith('#'))hashOpen(h,false)},true);
