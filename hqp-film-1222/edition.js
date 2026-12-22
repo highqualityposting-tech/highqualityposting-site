@@ -56,6 +56,7 @@ function init(){
   compact('.hero-proof-row,.hero-points,.hero-visual,.hero-copy,.micro-note','配布対象・記録の詳細','.hero-actions');
   title(S[1],'マンション配布の設計と記録');title(S[2],'お渡しする報告資料');title(S[4],'マンションを一棟ずつ指定する');title(S[5],'配布単価と概算');title(S[6],'目的から配布エリアを決める');title(S[8],'現場で使うHQPアプリ');title(S[12],'お客様専用ページで進めるホームページ制作');title(S[14],'チラシのQRコードからホームページへ');
   const proof=insert(1,'posting-proof','<div class="proof-spread"><div class="proof-text"><h2>配布が終わったら、<br>建物名で確認できます。</h2><p>マンションごとの投函枚数と入力時刻。現場の記録を、お客様にも確認できる形で共有します。</p><div class="proof-switch" data-select aria-label="報告画面を選択"></div><div class="proof-explain" aria-live="polite"></div><div class="related-links"></div></div><figure class="proof-image"><button type="button" class="image-zoom" aria-label="報告画面を拡大"><img alt=""></button><figcaption>HQPアプリの画面例 · タップで拡大</figcaption></figure></div>');
+  proof.querySelector('.proof-spread').prepend(proof.querySelector('h2'));
   const examples=[['日報','app-screen-daily-report-detail.png','日報詳細','棟名と投函枚数を一覧で確認。日報をPDF・Excel・共有URLでお渡しできます。'],['地図','app-screen-posting-map.png','投函タイムラインマップ','投函入力を行った地点を地図で確認。ピンはアプリに入力した時点の位置です。'],['時系列','app-screen-timeline-detail.png','投函タイムライン','勤務開始・終了と、建物ごとの投函入力履歴を時系列で確認できます。']];
   selectable(proof,examples,0,item=>{const img=proof.querySelector('img');img.src=item[1];img.alt=item[2];proof.querySelector('.proof-explain').textContent=item[3];proof.querySelector('.image-zoom').onclick=()=>expandImage(item[1],item[2])});
   details(proof.querySelector('.related-links'),[['配布前の設計',1],['報告資料の詳細',2],['HQPアプリの運用',3]]);
@@ -69,7 +70,7 @@ function init(){
   details(about.querySelector('.related-links'),[['活動レポート',10],['代表紹介',11],['ホームページ制作の仕組み',12],['配布についてのご質問',13],['チラシからホームページへの導線',14]]);
  }else if(a){
   setHeading('<span class="line">投函記録が、</span><span class="line accent">そのまま日報になる。</span>');
-  const img=hero.querySelector('.app-mobile-lead figcaption');if(img)img.textContent='HQPアプリ 実際のマップ画面';
+  const spotlight=hero.querySelector('.app-mobile-lead');if(spotlight){spotlight.querySelector('figcaption').textContent='HQPアプリ 実際のマップ画面';hero.querySelector('.hero-grid').prepend(spotlight)}
   compact('.trial-panel,.hero-proof-grid,.visual-shell,.hero-lead','ご利用条件・アプリの概要','.hero-actions');
   title(S[1],'その他のアプリ画面');title(S[2],'配布管理で起こる課題');title(S[4],'配布前・配布中・配布後の機能');title(S[5],'利用する業種');title(S[6],'ルート作成から報告までの6工程');title(S[7],'無料機能');title(S[8],'有料機能');title(S[10],'チーム規模別のプラン');title(S[13],'無料体験・更新条件');
   const stage=insert(1,'app-console','<div class="app-console-head"><h2>配布の仕事を、画面で追う。</h2><p>操作を選ぶと、対応するHQPアプリの画面が表示されます。</p></div><div class="console-shell"><div class="console-rail" data-select aria-label="業務工程"></div><figure class="console-visual"><button type="button" class="image-zoom" aria-label="アプリ画面を拡大"><img alt=""></button><figcaption>HQPアプリの画面例 · タップで拡大</figcaption></figure><div class="console-description" aria-live="polite"><span class="console-count"></span><h3></h3><p></p><div class="console-next"><button type="button">前へ</button><button type="button">次へ</button></div></div></div><div class="related-links app-next-links"></div>');
@@ -91,7 +92,7 @@ function init(){
   details(support.querySelector('.related-links'),[['機能一覧',11],['よくある質問',12],['無料体験と更新条件',13]]);
  }else{
   setHeading('<span class="phrase">HQPの</span><span class="phrase">ホームページ制作。</span>');
-  const studioKicker=hero.querySelector('.homepage-eyebrow');if(studioKicker)studioKicker.textContent='ONEPAGE PRODUCTION';
+  const studioKicker=hero.querySelector('.homepage-eyebrow');if(studioKicker)studioKicker.classList.add('ed-off');
   compact('.homepage-hero-composition,.homepage-hero-bottom','デザインの完成イメージ','.homepage-actions');
   title(S[1],'水葉 — デザインデモ');title(S[2],'お客様専用ページ');title(S[3],'制作費に含む内容');title(S[4],'業種ごとの掲載内容');title(S[5],'制作に向いている方');title(S[6],'ご相談から公開までの7工程');
   const show=insert(1,'studio-feature','<div class="studio-feature-image"><img src="/brand/upgrade/suiha-estate.webp" alt="架空の宿・水葉の庭と建物"><div class="studio-feature-overlay"><span>自主制作　／　旅館のWebサイト</span><h2>水葉</h2><a class="homepage-button homepage-button-primary" href="/homepage-production/demo/suiha">サイトを体験する ↗</a></div></div><div class="studio-feature-caption"><div><h3>宿に着く前から、旅は始まる。</h3><p>写真の切り取り方、文字の間合い、画面を開く瞬間まで。架空の宿を題材に、サイト全体で空間の質感を伝えるデザインを制作しました。</p><small>自主制作のデザインデモです。受託実績ではありません。</small></div><div class="related-links"></div></div>');
