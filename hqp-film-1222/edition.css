@@ -2295,7 +2295,7 @@ html.hqp-noir .cinema-fracture :is(#crack-energy,#crack-ice) stop:nth-child(n+4)
 html.hqp-noir .fracture-reservoir{background:radial-gradient(ellipse at 51% 50%,#ffe2f2 0%,#fd71bb 8%,#a52b6b 21%,#3f1232 38%,transparent 62%)!important}
 html.hqp-noir .cinema-map,html.hqp-noir .cinema-field .cinema-map{color:#eaeaea!important}
 html.hqp-noir .cinema-field{background:radial-gradient(ellipse at 50% 45%,#411b35 0%,#150d15 58%,#080608 100%)!important}
-html.hqp-noir .cinema-world img{filter:grayscale(.6) sepia(.26) hue-rotate(278deg) saturate(.85)}
+html.hqp-noir .cinema-world img{filter:brightness(.94) saturate(1.02)}
 html.hqp-noir .creation-overlay{background:radial-gradient(ellipse at 55% 50%,#2e1427,#070507 68%)!important}
 html.hqp-noir .creation-lines path{stroke:#ffb0d4!important}
 html.hqp-noir .creation-overlay::before{background:linear-gradient(116deg,transparent 44%,#e9569a0c 48%,#ffb3da26 50%,transparent 54%)!important}
@@ -2333,12 +2333,12 @@ html.hqp-noir .hqp-editorial.we .homepage-hero-inner{min-height:calc(86svh - 75p
    not obscured by solid near/far layers from the depth revision. */
 html.hqp-noir:not([data-hqp-opening]) body main.hqp-editorial.hqp-has-film.film-on>.hqp-film{z-index:0!important;visibility:visible!important}
 html.hqp-noir main.hqp-editorial.hqp-has-film>section{position:relative;z-index:1}
-html.hqp-noir:not([data-hqp-opening]) body main.hqp-editorial.hqp-has-film.film-on>section:not(.hero):not(.homepage-hero){background:linear-gradient(112deg,#080608b0 0%,#130b1348 58%,#0806086b 100%)!important;background-color:transparent!important}
-html.hqp-noir:not([data-hqp-opening]) body main.hqp-editorial.hqp-has-film.film-on>section:is(.posting-proof,.app-console,.studio-craft,.studio-feature){background:linear-gradient(112deg,#090609a0,#0b070b40 52%,#09060988)!important}
+html.hqp-noir:not([data-hqp-opening]) body main.hqp-editorial.hqp-has-film.film-on>section:not(.hero):not(.homepage-hero){background:linear-gradient(112deg,#07070899 0%,#07070830 58%,#07070860 100%)!important;background-color:transparent!important}
+html.hqp-noir:not([data-hqp-opening]) body main.hqp-editorial.hqp-has-film.film-on>section:is(.posting-proof,.app-console,.studio-craft,.studio-feature){background:linear-gradient(112deg,#07070899,#07070828 52%,#07070870)!important}
 html.hqp-noir main.hqp-editorial.hqp-has-film.film-on .hqp-depth-atmosphere{opacity:.24!important}
 html.hqp-noir main.hqp-editorial.hqp-has-film.film-on .hqp-depth-atmosphere .depth-far{opacity:.12!important}
 html.hqp-noir main.hqp-editorial.hqp-has-film.film-on .hqp-depth-atmosphere .depth-middle{opacity:.45!important}
-html.hqp-noir .hqp-editorial .flight-world img{filter:grayscale(.95) sepia(.18) hue-rotate(288deg) saturate(.65) brightness(.82)!important}
+html.hqp-noir .hqp-editorial .flight-world img{filter:brightness(.90) saturate(1.08)!important}
 html.hqp-noir .hqp-editorial .flight-copy{transition:none!important}
 html.hqp-noir .hqp-editorial .flight-copy h2{color:#f6f6f6!important;text-shadow:0 0 18px #0007,0 4px 25px #000!important}
 html.hqp-noir .hqp-editorial .field-flight-stage{background:#090609}

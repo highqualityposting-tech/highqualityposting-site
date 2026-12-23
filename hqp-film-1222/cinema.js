@@ -12,8 +12,8 @@
  style.textContent=`
  main.hqp-has-film{isolation:isolate}
  main.hqp-has-film>.hqp-film{position:fixed!important;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;max-width:none}
- html:not([data-hqp-opening]) main.hqp-has-film.film-on>section:not(.hero):not(.homepage-hero){background:linear-gradient(105deg,rgba(9,6,9,.48),rgba(9,5,9,.13) 65%,rgba(9,6,9,.23))!important}
- html:not([data-hqp-opening]) main.hqp-has-film.film-on>section:is(#price,#pricing,#plans,#contact,#app-apply,.homepage-apply-section){background-color:rgba(9,6,9,.44)!important}
+ html:not([data-hqp-opening]) main.hqp-has-film.film-on>section:not(.hero):not(.homepage-hero){background:linear-gradient(105deg,rgba(7,7,8,.42),rgba(7,7,8,.11) 65%,rgba(7,7,8,.20))!important}
+ html:not([data-hqp-opening]) main.hqp-has-film.film-on>section:is(#price,#pricing,#plans,#contact,#app-apply,.homepage-apply-section){background-color:rgba(7,7,8,.38)!important}
  html[data-hqp-opening] .hqp-film{display:none}
  @media print{.hqp-film{display:none}}
  `;
@@ -34,7 +34,8 @@
   const W=Math.max(w,h*pic.width/pic.height)*(1.14+.1*s(v+z*.105)),H=W*pic.height/pic.width;
   const x=(w-W)*(.52+.31*s(v*1.25+z*.093+(mode==='post'?1:0))),y=(h-H)*(.5+.42*s(v*1.6-z*.12));
   c.globalAlpha=1;c.drawImage(pic,x,y,W,H);
-  c.save();c.globalCompositeOperation='color';c.globalAlpha=.88;c.fillStyle='#a56a8c';c.fillRect(0,0,w,h);c.restore();
+  // Preserve the scene's actual RGB colors. Rose is emitted by the localized
+  // moving lights below, never applied as a monochrome filter to the film.
   c.save();c.translate(x,y);c.scale(W/1600,H/900);c.globalCompositeOperation='lighter';
   if(mode==='post'){
    for(const [i,j] of light)glow(i,j,4+3*s(i),i%3?'#ff4f9e':'#ffe0f1',.72*Math.pow(.5+.5*s(.8*z+i*34+j),4));
@@ -57,7 +58,7 @@
    const beam=c.createLinearGradient(-175,0,175,0);beam.addColorStop(0,'transparent');beam.addColorStop(.55,'#ffd4ed');beam.addColorStop(1,'transparent');
    c.fillStyle=beam;c.globalAlpha=.13;c.fillRect(-175,-1600,350,3200);
   }
-  c.restore();c.globalAlpha=1;c.fillStyle=preview?'#06030622':'#06030644';c.fillRect(0,0,w,h)
+  c.restore();c.globalAlpha=1;c.fillStyle=preview?'#07070818':'#07070830';c.fillRect(0,0,w,h)
  }
  function tick(now){
   frame=0;if(!running)return;
