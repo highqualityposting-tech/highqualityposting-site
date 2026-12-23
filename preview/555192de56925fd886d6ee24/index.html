@@ -11,7 +11,7 @@ main{max-width:1500px;margin:auto}.editor{padding:clamp(38px,6vw,90px) clamp(20p
 <div class="condition"><h3>刈った草の片付け</h3><div class="options"><button id="dispose" aria-pressed="true">回収も相談</button><button id="self" aria-pressed="false">自分で片付け</button></div></div>
 <div class="required" aria-live="polite"><strong>見積前に準備する情報</strong><p class="target" id="livePlace">庭全体</p><p id="liveInfo">庭のおおよその広さ・草の高さ</p><p id="liveWaste">回収する草の量と搬出経路</p></div>
 <button class="confirm" id="confirm">確認内容をまとめる <span aria-hidden="true">→</span></button>
-<div class="result" id="result" hidden tabindex="-1"><h2>見積相談の前に確認すること</h2><dl><div><dt>作業範囲</dt><dd id="rPlace"></dd></div><div><dt>現場の情報</dt><dd id="rInfo"></dd></div><div><dt>片付け</dt><dd id="rWaste"></dd></div></dl><p class="disclaimer">これは制作例の確認画面です。費用・作業可否の確定、実際の受付、個人情報の取得・送信は行いません。</p><button class="back" id="back">選択を見直す</button></div><p class="fine">希望の範囲や回収条件を整理する機能の試作です。実際の事業条件・料金は設定していません。</p></div></section></main>
+<div class="result" id="result" hidden tabindex="-1"><h2>見積相談の前に確認すること</h2><dl><div><dt>作業範囲</dt><dd id="rPlace"></dd></div><div><dt>現場の情報</dt><dd id="rInfo"></dd></div><div><dt>片付け</dt><dd id="rWaste"></dd></div></dl><p class="disclaimer">試作の確認画面です。実際の受付はありません。<br>費用や作業可否は未確定です。<br>個人情報は取得・送信しません。</p><button class="back" id="back">選択を見直す</button></div><p class="fine">希望の範囲や回収条件を整理する機能の試作です。実際の事業条件・料金は設定していません。</p></div></section></main>
 <footer class="credits"><strong>HIGH QUALITY POSTING</strong><p>Celeste Links様の地域事業・Web制作領域を想定した非公式の自主制作。第三者の施工事例・実績ではありません。実際のお問い合わせ・予約・個人情報の受付は行いません。</p></footer>
 <script>
 const places={garden:['庭全体','庭のおおよその広さ・草の高さ'],edges:['建物まわり','壁や設備との間隔・作業できる幅'],path:['通路沿い','通路のおおよその長さ・幅・段差']};
