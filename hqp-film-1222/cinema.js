@@ -21,7 +21,7 @@
  const pic=new Image();let w,h,frame=0,t=0,last=0,progress=0,seek=0,light=[],running=false;
  const clamp=x=>Math.max(0,Math.min(1,x)),s=Math.sin;
  function resize(){
-  const scale=Math.min(1.5,devicePixelRatio,Math.sqrt(1850000/(innerWidth*innerHeight)));
+  const scale=Math.min(1.25,devicePixelRatio,Math.sqrt(1300000/(innerWidth*innerHeight)));
   w=canvas.width=Math.round(innerWidth*scale);h=canvas.height=Math.round(innerHeight*scale);
   sync()
  }

@@ -2284,7 +2284,21 @@ html.hqp-noir :is(.brand-chapters,.hqp-mobile-nav,.nav-links,.nav-actions,.homep
 html.hqp-noir :is(.hqp-mobile-nav,.brand-chapters) a[aria-current="page"]{border-color:#f795c5a0!important;color:#ffe3f1!important}
 html.hqp-noir :is(.btn-primary,.homepage-button-primary,.nav-contact-button,.price-cta,.hqp-mobile-nav a:first-child){--crystal-edge:#ffd6ea;--crystal-tint:248,145,198;background:linear-gradient(145deg,#ffcde8 0%,#efa2ce 20%,#a83d77 64%,#41172f 100%)!important;color:#160811!important;border-color:#f6b2d1!important;text-shadow:none!important;box-shadow:0 1px 0 #fff4 inset,0 10px 25px #0008,0 0 24px #d9559e24!important}
 html.hqp-noir :is(.btn-secondary,.homepage-button-secondary,.nav-app-button,.hqp-mobile-nav a:nth-child(2)){background:linear-gradient(145deg,#eab4d21c,#120c12eb 55%,#382031)!important;border-color:#f3acd471!important;color:#fff1f8!important}
-html.hqp-noir :is(.hqp-cinema,[data-hqp-opening-overlay]):not(#hqp-opening-shell){filter:hue-rotate(116deg) saturate(.88)}
+html.hqp-noir :is(.hqp-cinema,.creation-overlay,[data-hqp-opening-overlay]):not(#hqp-opening-shell){filter:none!important;color:#ffecf6!important}
+html.hqp-noir :is(.cinema-caption,.creation-title) :is(strong,em){color:#ffd8ec!important;text-shadow:0 0 24px #ef539d3a}
+html.hqp-noir :is(.cinema-caption,.creation-title) :is(span,small,p){color:#eac5d9!important}
+html.hqp-noir :is(.cinema-skip,.cinema-index,.creation-bottom button,.creation-bottom>span){color:#ffd9ec!important;border-color:#e691bb74!important}
+html.hqp-noir .cinema-fracture :is(#crack-energy,#crack-ice) stop:first-child{stop-color:#a81865}
+html.hqp-noir .cinema-fracture :is(#crack-energy,#crack-ice) stop:nth-child(2){stop-color:#ff4ca1}
+html.hqp-noir .cinema-fracture :is(#crack-energy,#crack-ice) stop:nth-child(3){stop-color:#fff0f7}
+html.hqp-noir .cinema-fracture :is(#crack-energy,#crack-ice) stop:nth-child(n+4){stop-color:#ffc2e0}
+html.hqp-noir .fracture-reservoir{background:radial-gradient(ellipse at 51% 50%,#ffe2f2 0%,#fd71bb 8%,#a52b6b 21%,#3f1232 38%,transparent 62%)!important}
+html.hqp-noir .cinema-map,html.hqp-noir .cinema-field .cinema-map{color:#ff9fd1!important}
+html.hqp-noir .cinema-field{background:radial-gradient(ellipse at 50% 45%,#411b35 0%,#150d15 58%,#080608 100%)!important}
+html.hqp-noir .cinema-world img{filter:grayscale(.6) sepia(.26) hue-rotate(278deg) saturate(.85)}
+html.hqp-noir .creation-overlay{background:radial-gradient(ellipse at 55% 50%,#2e1427,#070507 68%)!important}
+html.hqp-noir .creation-lines path{stroke:#ffb0d4!important}
+html.hqp-noir .creation-overlay::before{background:linear-gradient(116deg,transparent 44%,#e9569a0c 48%,#ffb3da26 50%,transparent 54%)!important}
 html.hqp-noir .cinema-rock .fracture-halo{stroke:#f03b9e;filter:blur(5px)}
 /* Full-bleed distinct MP4 for each entry scene. The post-open cut is seamless;
    if playback cannot start the matching still remains in place. */
@@ -2297,14 +2311,14 @@ html.hqp-noir .hqp-editorial :is(.hero,.homepage-hero) .upgrade-image-note{displ
 html.hqp-noir .hqp-editorial :is(.hero h1,.homepage-title){color:#fff0f7!important;text-shadow:0 0 12px #fdb2d76b,0 0 36px #df367d48,0 10px 30px #000!important}
 html.hqp-noir .hqp-editorial :is(.hero h1,.homepage-title) span{color:inherit!important;text-shadow:inherit!important;background:none!important;-webkit-text-fill-color:currentColor!important}
 html.hqp-noir .hqp-editorial .hero h1 :is(.headline-accent,.accent){color:#ffc5e0!important;text-shadow:0 0 12px #ff65b46c,0 0 34px #e4387a44!important}
-html.hqp-noir .hqp-editorial.po .hero{padding:0!important;min-height:calc(100svh - 75px)}
-html.hqp-noir .hqp-editorial.po .hero .hero-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:center;align-items:center;min-height:calc(100svh - 75px);padding:clamp(66px,9vh,120px) max(5vw,18px) clamp(66px,9vh,105px)!important;box-sizing:border-box;gap:22px}
+html.hqp-noir .hqp-editorial.po .hero{padding:0!important;min-height:calc(100svh - 164px)}
+html.hqp-noir .hqp-editorial.po .hero .hero-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:center;align-items:center;min-height:calc(100svh - 164px);padding:clamp(32px,5.2vh,70px) max(5vw,18px) clamp(32px,5.2vh,70px)!important;box-sizing:border-box;gap:22px}
 html.hqp-noir .hqp-editorial.po .hero .hero-grid>div:first-child{max-width:1040px!important;width:100%;text-align:center!important;margin:auto;justify-self:center}
-html.hqp-noir .hqp-editorial.po .hero h1{text-align:center!important;width:100%;max-width:100%!important;margin:0 auto!important;line-height:1.22!important;font-size:clamp(37px,5.6vw,85px)!important;font-weight:720!important;letter-spacing:-.035em!important}
+html.hqp-noir .hqp-editorial.po .hero h1{text-align:center!important;width:100%;max-width:100%!important;margin:0 auto!important;line-height:1.22!important;font-size:clamp(37px,5.15vw,77px)!important;font-weight:720!important;letter-spacing:-.035em!important}
 html.hqp-noir .hqp-editorial.po .hero h1 .headline-main{display:block;max-width:none;text-align:center}
 html.hqp-noir .hqp-editorial.po .hero h1 .headline-accent{border:0!important;padding:0!important;width:auto;margin:clamp(16px,2.5vh,27px) auto 0;text-align:center;font-size:.42em!important;font-weight:630}
-html.hqp-noir .hqp-editorial.po .hero .eyebrow{display:table;margin:0 auto 24px!important;border:0!important;background:none!important;color:#f4c6dd!important;letter-spacing:.16em;font-size:12px}
-html.hqp-noir .hqp-editorial.po .hero .terse{margin:24px auto!important;max-width:42em;text-align:center;color:#eee4eb}
+html.hqp-noir .hqp-editorial.po .hero .eyebrow{display:table;margin:0 auto 18px!important;border:0!important;background:none!important;color:#f4c6dd!important;letter-spacing:.16em;font-size:12px}
+html.hqp-noir .hqp-editorial.po .hero .terse{margin:18px auto!important;max-width:42em;text-align:center;color:#eee4eb}
 html.hqp-noir .hqp-editorial.po .hero .hero-actions{justify-content:center!important;align-items:center;margin-inline:auto!important}
 html.hqp-noir .hqp-editorial.po .hero .hero-grid>div:first-child>button{margin-inline:auto!important}
 html.hqp-noir .hqp-editorial.ap .hero .hero-grid{min-height:calc(84svh - 70px)}
