@@ -85,20 +85,66 @@ function studioGallery(show,craft,el){
  function pick(i){bench.dataset.mode=String(i);bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));bench.querySelector('.bench-caption').textContent=states[i][1]}
  pick(1);
 }
+/* Native scroll choreography: regions are measured once per frame, never
+   scroll-jacked. Decorative scenery is independent of links, text and forms. */
 function depthMotion(main,hero){
- const targets=[hero,...main.querySelectorAll('.original-module')].filter(n=>!n.classList.contains('ed-off'));
  const flight=main.querySelector('.field-flight-track');
+ const scopeList=[hero,...main.querySelectorAll(':scope>section:not(.hero):not(.homepage-hero)')];
+ const extra=[...main.querySelectorAll('.proof-spread,.studio-feature-caption,.design-bench,.craft-workspace,.operation-strip,.team-matrix,.rate-ledger')];
+ const targets=[...new Set([...scopeList,...extra])];
+ const scenic=scopeList.filter(n=>n!==hero&&!n.matches('.posting-proof,.immersive-gallery'));
+ const sceneModes={
+  'posting-rates':'ledger','posting-local':'city','posting-about':'field','contact':'closing',
+  'app-console':'console','app-operations':'workflow','app-team':'network','app-support':'support','app-apply':'closing',
+  'studio-works':'exhibition','studio-craft':'workshop','studio-price':'glass','apply':'closing','homepage-apply-section':'closing'
+ };
+ function backdrop(n,mode){
+  n.classList.add('hqp-depth-scope');n.dataset.hqpDepth=mode;
+  const d=document.createElement('div');d.className='hqp-depth-atmosphere';d.setAttribute('aria-hidden','true');
+  d.innerHTML='<i class="depth-far"></i><i class="depth-middle"></i><i class="depth-near"></i>';
+  n.append(d);
+ }
+ scenic.forEach(n=>{const key=sceneModes[n.id]?n.id:Object.keys(sceneModes).find(key=>n.classList.contains(key));
+   backdrop(n,sceneModes[key]||'detail')});
+ // Follow the shorter subscenes rather than treating an entire long sticky region as one.
+ for(const n of main.querySelectorAll('.proof-spread,.studio-feature-caption'))backdrop(n,n.matches('.proof-spread')?'record':'caption');
+ main.classList.add('hqp-depth-enabled');
  let scheduled=false;
  const active=new Set();
- const obs=new IntersectionObserver(entries=>{entries.forEach(e=>e.isIntersecting?active.add(e.target):active.delete(e.target));request()},{rootMargin:'180px 0px'});
- targets.forEach(n=>obs.observe(n));
- function update(){scheduled=false;if(reduced.matches){targets.forEach(n=>{n.style.removeProperty('--scene-shift');n.style.removeProperty('--scene-scale');n.style.removeProperty('--scene-tilt');n.style.removeProperty('--scene-open');n.style.removeProperty('--scene-door')});return}
-  const v=window.innerHeight||800;
-  active.forEach(n=>{const r=n.getBoundingClientRect();const p=Math.max(0,Math.min(1,(v-r.top)/(v+Math.min(r.height,v))));const shift=(p-.5)*65;const open=Math.max(0,Math.min(1,(v-r.top)/(v*.86)));n.style.setProperty('--scene-shift',shift+'px');n.style.setProperty('--scene-scale',String(1.02+open*.14));n.style.setProperty('--scene-tilt',((.5-p)*10)+'deg');n.style.setProperty('--scene-open',String(open));n.style.setProperty('--scene-door',String(open*92)+'%')});
+ const observe=new IntersectionObserver(entries=>{entries.forEach(e=>e.isIntersecting?active.add(e.target):active.delete(e.target));request()},{rootMargin:'160px 0px'});
+ targets.forEach(n=>observe.observe(n));
+ const vars=['--scene-shift','--scene-scale','--scene-tilt','--scene-open','--scene-door','--depth-far-y','--depth-near-y','--depth-mid-y','--depth-scale','--depth-lift','--depth-yaw','--depth-pitch','--depth-angle','--depth-aperture','--depth-focus','--depth-energy'];
+ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+ function update(){
+  scheduled=false;
+  if(reduced.matches){targets.forEach(n=>vars.forEach(v=>n.style.removeProperty(v)));return}
+  const v=window.innerHeight||800,small=window.innerWidth<768;
+  const distance=small?64:125;
+  // Read every active bounding box before changing CSS, avoiding sync layout thrash.
+  const rects=[...active].filter(n=>n.getClientRects().length).map(n=>[n,n.getBoundingClientRect()]);
+  rects.forEach(([n,r])=>{
+   const p=clamp((v-r.top)/(v+r.height),0,1);
+   const t=p*2-1,focus=Math.sin(Math.PI*p);
+   const opening=clamp((v-r.top)/(v*.86),0,1);
+   const shift=t*(small?32:50);
+   const values={
+    '--scene-shift':shift+'px','--scene-scale':(1.05+opening*.19).toFixed(4),'--scene-tilt':(-t*(small?5:8)).toFixed(2)+'deg',
+    '--scene-open':opening.toFixed(4),'--scene-door':(opening*92).toFixed(2)+'%',
+    '--depth-far-y':(-t*distance*.62).toFixed(2)+'px','--depth-mid-y':(t*distance*.45).toFixed(2)+'px',
+    '--depth-near-y':(t*distance*1.15).toFixed(2)+'px','--depth-scale':(1.12+focus*.20).toFixed(4),
+    '--depth-lift':(t*(small?9:19)).toFixed(2)+'px','--depth-yaw':(-t*(small?4:9)).toFixed(2)+'deg',
+    '--depth-pitch':(t*(small?3:7)).toFixed(2)+'deg','--depth-angle':(t*13).toFixed(2)+'deg',
+    '--depth-aperture':((1-focus)*(small?6:12)).toFixed(2)+'%','--depth-focus':focus.toFixed(4),
+    '--depth-energy':(.35+focus*.65).toFixed(4)
+   };
+   for(const [key,val] of Object.entries(values))n.style.setProperty(key,val);
+  });
   if(flight&&active.has(flight.closest('.posting-proof')))flight._hqpFlight?.();
  }
  function request(){if(!scheduled){scheduled=true;requestAnimationFrame(update)}}
- window.addEventListener('scroll',request,{passive:true});window.addEventListener('resize',request,{passive:true});reduced.addEventListener?.('change',request);request();
+ window.addEventListener('scroll',request,{passive:true});window.addEventListener('resize',request,{passive:true});
+ reduced.addEventListener?.('change',request);
+ request();
 }
 function init(){
  const m=document.querySelector('main');if(!m||m.classList.contains('ed'))return;
