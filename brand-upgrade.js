@@ -2,7 +2,8 @@
   'use strict';
   const host=location.hostname, local=['localhost','127.0.0.1'].includes(host);
   const production=['highqualityposting.jp','www.highqualityposting.jp','highqualityposting-site.vercel.app'].includes(host);
-  const destinations={posting:production?'https://highqualityposting.jp/':location.origin+'/',app:production?'https://highqualityposting.jp/hqp-app.html':location.origin+'/hqp-app.html',studio:production?'https://hqp-onepage-production-system.vercel.app/homepage-production':local?'http://localhost:8014/homepage-production':'https://hqp-studio-brand-preview.vercel.app/homepage-production'};
+  const originalityReview=host==='highqualityposting-git-4d0830-highqualityposting-5571s-projects.vercel.app';
+  const destinations={posting:production?'https://highqualityposting.jp/':location.origin+'/',app:production?'https://highqualityposting.jp/hqp-app.html':location.origin+'/hqp-app.html',studio:production?'https://hqp-onepage-production-system.vercel.app/homepage-production':local?'http://localhost:8014/homepage-production':originalityReview?'https://hqp-onepage-produc-git-7df2cb-highqualityposting-5571s-projects.vercel.app/homepage-production':'https://hqp-studio-brand-preview.vercel.app/homepage-production'};
   document.querySelectorAll('a[href]').forEach(a=>{
     // Keep fragment links on the current document, including www and campaign parameters.
     if (a.getAttribute('href')?.startsWith('#')) return;
