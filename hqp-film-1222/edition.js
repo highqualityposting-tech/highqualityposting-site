@@ -16,7 +16,7 @@ function fieldJourney(hero,proof,el,expandImage){
  const controls=scenes.map((v,i)=>{const b=el('button','flight-tab',v.label);b.type='button';panel.querySelector('.flight-tabs').append(b);b.onclick=()=>{select(i);if(!reduced.matches&&track.offsetHeight>panel.offsetHeight+10&&typeof window.scrollBy==='function'){const top=parseFloat(getComputedStyle(panel).top)||0;const r=track.getBoundingClientRect();const range=track.offsetHeight-panel.offsetHeight;window.scrollBy({top:r.top-top+range*i/(scenes.length-1),behavior:'smooth'})}};return b});
  function select(i){if(i===active)return;active=i;const scene=scenes[i];panel.dataset.phase=String(i);head.innerHTML=scene.title;desc.textContent=scene.text;btn.hidden=!scene.src;if(scene.src){img.src=scene.src;img.alt=scene.alt;btn.onclick=()=>expandImage(scene.src,scene.alt)}else{img.removeAttribute('src');img.alt=''}controls.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));}
  select(0);
- track._hqpFlight=function(){if(reduced.matches||track.offsetHeight<=panel.offsetHeight+10)return;const r=track.getBoundingClientRect(),range=track.offsetHeight-panel.offsetHeight;const top=parseFloat(getComputedStyle(panel).top)||0;const t=Math.max(0,Math.min(1,(top-r.top)/Math.max(1,range)));panel.style.setProperty('--flight-z',String(1+t*.43));panel.style.setProperty('--flight-y',(-t*8)+'%');panel.style.setProperty('--orbit-y',(-t*100)+'px');select(Math.round(t*(scenes.length-1)))};
+ track._hqpFlight=function(){if(reduced.matches||track.offsetHeight<=panel.offsetHeight+10)return;const r=track.getBoundingClientRect(),range=track.offsetHeight-panel.offsetHeight;const top=parseFloat(getComputedStyle(panel).top)||0;const t=Math.max(0,Math.min(1,(top-r.top)/Math.max(1,range)));const pos=t*(scenes.length-1),phase=Math.round(pos),progress=1-Math.min(1,Math.abs(pos-phase)*2),focus=progress*progress*(3-2*progress),small=window.innerWidth<768;panel.style.setProperty('--flight-z',String(1.06+t*.72));panel.style.setProperty('--flight-y',(-t*10)+'%');panel.style.setProperty('--orbit-y',(-t*140)+'px');panel.style.setProperty('--flight-title-z',(-(1-focus)*(small?250:410)).toFixed(1)+'px');panel.style.setProperty('--flight-device-z',(-(1-focus)*(small?320:500)).toFixed(1)+'px');panel.style.setProperty('--flight-focus',focus.toFixed(4));select(phase)};
 }
 function consoleDemo(root,el){
  root.classList.add('interactive-console');
@@ -85,6 +85,73 @@ function studioGallery(show,craft,el){
  function pick(i){bench.dataset.mode=String(i);bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));bench.querySelector('.bench-caption').textContent=states[i][1]}
  pick(1);
 }
+/* Independent optical subjects: project untransformed layout positions into
+   the viewport. Real text/images remain in document flow. No scroll interception. */
+function cameraSubjects(main,hero,request){
+ const subjects=new Map(),visible=new Set();
+ const planes='.operation-strip>div,.team-matrix>div,.studio-work-grid>a,.bench-photo,.bench-page';
+ const blocked='button,input,select,textarea,summary,[contenteditable],.field-flight,.sim-lab,.console-next,.related-links,.hqp-depth-atmosphere';
+ function subject(n,role,anchor=n){
+  if(subjects.has(n)||!n||hero.contains(n)||n.closest('.field-flight'))return;
+  n.dataset.hqpLens=role;subjects.set(n,{role,anchor});
+ }
+ main.querySelectorAll(planes).forEach(n=>subject(n,'plane'));
+ main.querySelectorAll('h2,h3').forEach(n=>{
+  if(n.closest(blocked)||n.closest(planes))return;
+  subject(n,'title');
+ });
+ main.querySelectorAll('.original-module p,.exp .section-head p,.exp .homepage-section-head p,.application-notice p').forEach(n=>{
+  if(n.closest(blocked)||n.closest(planes)||n.closest('.console-description,.bench-menu,.flight-copy,.rate-note,.original-disclosure')||n.querySelector('a,button,input')||n.textContent.trim().length>240)return;
+  subject(n,'copy');
+ });
+ main.querySelectorAll('.rate-ledger strong,.studio-price-number,.craft-numbers strong,.city-list span').forEach(n=>subject(n,'number'));
+ main.querySelectorAll('img').forEach(n=>{
+  if(hero.contains(n)||n.closest('.field-flight,.hqp-depth-atmosphere')||n.closest(planes))return;
+  if(n.classList.contains('gallery-image')){subject(n,'cover',n.closest('.studio-feature-image')||n);return}
+  // The image itself moves, not its zoom button or gallery controls; keep screen aspect ratio.
+  if(n.closest('figure,.original-module,.exp')&&!n.matches('.logo,.brand-logo,.qr-code')&&!n.closest('.qr-link,.brand-logo'))subject(n,'image');
+ });
+ // Each anchored image/heading gets its own approach curve, even in a long section.
+ const observers=new Map();
+ subjects.forEach((x,n)=>{if(!observers.has(x.anchor))observers.set(x.anchor,[]);observers.get(x.anchor).push(n)});
+ const obs=new IntersectionObserver(entries=>{for(const e of entries){for(const n of observers.get(e.target)||[]){e.isIntersecting?visible.add(n):visible.delete(n)}}request()},{rootMargin:'250px 0px'});
+ observers.forEach((_,n)=>obs.observe(n));
+ main.classList.add('hqp-camera-enabled');
+ const props=['--lens-z','--lens-y','--lens-pitch','--lens-yaw','--lens-cover','--lens-focus'];
+ const unit=x=>Math.min(1,Math.max(0,x));
+ const smooth=x=>{x=unit(x);return x*x*(3-2*x)};
+ function layoutRect(n,anchor,role){
+  if(role==='cover')return anchor.getBoundingClientRect();
+  // offsetTop remains in layout coordinates when transform changes. Prevent
+  // the previous frame's scale from biasing the next frame's optical distance.
+  if(typeof n.offsetTop!=='number')return n.getBoundingClientRect();
+  let y=0;for(let el=n;el;el=el.offsetParent)y+=el.offsetTop||0;
+  for(let el=n.parentElement;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement)y-=el.scrollTop||0;
+  return {top:y-(window.scrollY||0),height:n.offsetHeight||n.getBoundingClientRect().height};
+ }
+ function clear(){subjects.forEach((_,n)=>props.forEach(k=>n.style.removeProperty(k)))}
+ function update(v,small){
+  if(reduced.matches){clear();return}
+  const rects=[];
+  visible.forEach(n=>{const item=subjects.get(n);if(!n.isConnected||!n.getClientRects().length||n.closest('.ed-off'))return;const r=layoutRect(n,item.anchor,item.role);if(r.height>0)rects.push([n,item.role,r])});
+  const ranges={title:small?290:455,copy:small?100:165,number:small?315:500,plane:small?350:555,image:small?360:570,cover:0};
+  rects.forEach(([n,role,r])=>{
+   const p=unit((v-r.top)/(v+r.height));
+   // Reach full-size in the center reading zone; recede only as the subject leaves.
+   const enter=smooth((p-.015)/.455),exit=smooth((p-.69)/.31);
+   const near=enter*(1-.83*exit),far=1-near;
+   const max=role==='cover'?0:ranges[role];
+   const direction=p<.48?1:-1;
+   const y=direction*far*Math.min(r.height*.10,role==='copy'?9:small?19:34);
+   const pitch=role==='title'||role==='number'?-direction*far*(small?3:6):role==='plane'||role==='image'?-direction*far*(small?5:10):0;
+   const yaw=role==='plane'||role==='image'?direction*far*(small?4:8):0;
+   const cover=1.10+near*(small?.45:.58);
+   const values={'--lens-z':(-max*far).toFixed(2)+'px','--lens-y':y.toFixed(2)+'px','--lens-pitch':pitch.toFixed(2)+'deg','--lens-yaw':yaw.toFixed(2)+'deg','--lens-cover':cover.toFixed(4),'--lens-focus':near.toFixed(4)};
+   for(const [k,val] of Object.entries(values))n.style.setProperty(k,val);
+  });
+ }
+ return {update,clear};
+}
 /* Native scroll choreography: regions are measured once per frame, never
    scroll-jacked. Decorative scenery is independent of links, text and forms. */
 function depthMotion(main,hero){
@@ -117,9 +184,9 @@ function depthMotion(main,hero){
  const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
  function update(){
   scheduled=false;
-  if(reduced.matches){targets.forEach(n=>vars.forEach(v=>n.style.removeProperty(v)));return}
+  if(reduced.matches){targets.forEach(n=>vars.forEach(v=>n.style.removeProperty(v)));camera.clear();return}
   const v=window.innerHeight||800,small=window.innerWidth<768;
-  const distance=small?64:125;
+  const distance=small?86:158;
   // Read every active bounding box before changing CSS, avoiding sync layout thrash.
   const rects=[...active].filter(n=>n.getClientRects().length).map(n=>[n,n.getBoundingClientRect()]);
   rects.forEach(([n,r])=>{
@@ -131,7 +198,7 @@ function depthMotion(main,hero){
     '--scene-shift':shift+'px','--scene-scale':(1.05+opening*.19).toFixed(4),'--scene-tilt':(-t*(small?5:8)).toFixed(2)+'deg',
     '--scene-open':opening.toFixed(4),'--scene-door':(opening*92).toFixed(2)+'%',
     '--depth-far-y':(-t*distance*.62).toFixed(2)+'px','--depth-mid-y':(t*distance*.45).toFixed(2)+'px',
-    '--depth-near-y':(t*distance*1.15).toFixed(2)+'px','--depth-scale':(1.12+focus*.20).toFixed(4),
+    '--depth-near-y':(t*distance*1.15).toFixed(2)+'px','--depth-scale':(1.09+focus*.42).toFixed(4),
     '--depth-lift':(t*(small?9:19)).toFixed(2)+'px','--depth-yaw':(-t*(small?4:9)).toFixed(2)+'deg',
     '--depth-pitch':(t*(small?3:7)).toFixed(2)+'deg','--depth-angle':(t*13).toFixed(2)+'deg',
     '--depth-aperture':((1-focus)*(small?6:12)).toFixed(2)+'%','--depth-focus':focus.toFixed(4),
@@ -139,9 +206,11 @@ function depthMotion(main,hero){
    };
    for(const [key,val] of Object.entries(values))n.style.setProperty(key,val);
   });
+  camera.update(v,small);
   if(flight&&active.has(flight.closest('.posting-proof')))flight._hqpFlight?.();
  }
  function request(){if(!scheduled){scheduled=true;requestAnimationFrame(update)}}
+ const camera=cameraSubjects(main,hero,request);
  window.addEventListener('scroll',request,{passive:true});window.addEventListener('resize',request,{passive:true});
  reduced.addEventListener?.('change',request);
  request();

@@ -639,3 +639,44 @@ main.hqp-editorial{overflow:clip}
  .hqp-editorial .hqp-depth-atmosphere>i,.hqp-editorial.po .proof-image,.hqp-editorial.po .proof-image img,.hqp-editorial.po .rate-ledger strong,.hqp-editorial.po .rate-ledger>div:after,.hqp-editorial.po .city-list span,.hqp-editorial.ap .interactive-console .console-visual:before,.hqp-editorial.ap .interactive-console .console-visual .image-zoom img,.hqp-editorial.ap .operation-strip>div,.hqp-editorial.ap .team-matrix>div,.hqp-editorial.we .studio-work-grid a,.hqp-editorial.we .studio-work-grid img,.hqp-editorial.we .craft-numbers strong,.hqp-editorial.we .bench-photo,.hqp-editorial.we .bench-page,.hqp-editorial.we .studio-price-number{transform:none!important;translate:none!important;scale:none!important;transition:none!important}
  .hqp-editorial .hqp-depth-atmosphere>i{opacity:.45}
 }
+/* HQP optical passage — real foreground subjects approach the camera.
+   At the reading point the subject has its original size; only perspective,
+   never typography metrics or the document scroll position, changes. */
+@media screen and (prefers-reduced-motion:no-preference){
+ .hqp-editorial.hqp-camera-enabled [data-hqp-lens]{
+  --lens-perspective:900px;
+  transform:perspective(var(--lens-perspective)) translate3d(0,var(--lens-y,0px),var(--lens-z,0px)) rotateX(var(--lens-pitch,0deg)) rotateY(var(--lens-yaw,0deg))!important;
+  scale:none!important;translate:none!important;transform-origin:center center;transition-property:opacity,background-color,border-color,box-shadow,max-width!important;
+ }
+ .hqp-editorial.hqp-camera-enabled [data-hqp-lens="title"]{transform-origin:0 50%}
+ .hqp-editorial.hqp-camera-enabled [data-hqp-lens="copy"]{transform-origin:0 50%;--lens-perspective:1000px}
+ .hqp-editorial.hqp-camera-enabled [data-hqp-lens="number"]{transform-origin:center center;--lens-perspective:850px}
+ .hqp-editorial.hqp-camera-enabled .posting-local [data-hqp-lens="title"],.hqp-editorial.hqp-camera-enabled .posting-local [data-hqp-lens="copy"],.hqp-editorial.hqp-camera-enabled .rate-ledger [data-hqp-lens="number"]{transform-origin:100% 50%}
+ .hqp-editorial.hqp-camera-enabled .studio-feature-overlay [data-hqp-lens="title"]{transform-origin:center center}
+ .hqp-editorial.hqp-camera-enabled .operation-strip [data-hqp-lens="plane"],.hqp-editorial.hqp-camera-enabled .team-matrix [data-hqp-lens="plane"]{--lens-perspective:880px;transform-origin:center center}
+ .hqp-editorial.hqp-camera-enabled .operation-strip [data-hqp-lens="plane"]:nth-child(2n),.hqp-editorial.hqp-camera-enabled .team-matrix [data-hqp-lens="plane"]:nth-child(2n){transform:perspective(var(--lens-perspective)) translate3d(0,var(--lens-y,0px),var(--lens-z,0px)) rotateX(var(--lens-pitch,0deg)) rotateY(calc(var(--lens-yaw,0deg)*-1))!important}
+ .hqp-editorial.hqp-camera-enabled .studio-work-grid [data-hqp-lens="plane"]:nth-child(2){transform:perspective(900px) translate3d(0,var(--lens-y,0px),var(--lens-z,0px)) rotateY(calc(var(--lens-yaw,0deg)*-1)) rotateX(var(--lens-pitch,0deg))!important}
+ .hqp-editorial.hqp-camera-enabled .studio-work-grid [data-hqp-lens="plane"] img{scale:none!important;translate:none!important}
+ .hqp-editorial.hqp-camera-enabled [data-hqp-lens="image"]{--lens-perspective:900px;transform-origin:center center}
+ /* Full-bleed photos move past the viewer, not through a small card. Crop with
+    the existing mask and preserve the original image aspect ratio. */
+ .hqp-editorial.hqp-camera-enabled .studio-feature-image [data-hqp-lens="cover"]{transform:scale(var(--lens-cover,1.10))!important;transform-origin:50% 50%;will-change:transform}
+ .hqp-editorial.hqp-camera-enabled .gallery-surround>span{transform-origin:center;opacity:.92}
+ .hqp-editorial.hqp-camera-enabled .flight-copy h2{transform:perspective(900px) translateZ(var(--flight-title-z,0px));transform-origin:left center}
+ .hqp-editorial.hqp-camera-enabled .flight-copy .flight-desc{transform:perspective(1100px) translateZ(calc(var(--flight-title-z,0px)*.38));transform-origin:left center}
+ .hqp-editorial.hqp-camera-enabled .flight-image-target{transform:translate3d(0,calc(var(--flight-y,0%)*-.38),var(--flight-device-z,0px)) rotateY(calc(-7deg + var(--flight-focus,1)*6deg))!important;transition:box-shadow .2s,border-color .2s!important}
+ /* Keep focus and the reader's target at its full size when interacting. */
+ .hqp-editorial.hqp-camera-enabled [data-hqp-lens]:focus-within,.hqp-editorial.hqp-camera-enabled button:focus-visible [data-hqp-lens],.hqp-editorial.hqp-camera-enabled a:focus-visible[data-hqp-lens]{transform:none!important;scale:none!important;translate:none!important}
+ .hqp-editorial.hqp-camera-enabled .flight-image-target:focus-visible{transform:none!important}
+ /* The hero opening, sticky navigation, tabs, rate calculator, and forms are not camera subjects. */
+ @media(max-width:767px){
+  .hqp-editorial.hqp-camera-enabled [data-hqp-lens="title"],.hqp-editorial.hqp-camera-enabled .posting-local [data-hqp-lens="title"]{transform-origin:50% 50%}
+  .hqp-editorial.hqp-camera-enabled [data-hqp-lens="copy"]{transform-origin:0 50%}
+  .hqp-editorial.hqp-camera-enabled .flight-copy h2{transform-origin:0 50%}
+  .hqp-editorial.hqp-camera-enabled .flight-copy .flight-desc{transform-origin:0 50%}
+  .hqp-editorial.hqp-camera-enabled .flight-image-target{transform:translate3d(0,calc(var(--flight-y,0%)*-.2),var(--flight-device-z,0px)) rotateY(calc(-4deg + var(--flight-focus,1)*4deg))!important}
+ }
+}
+@media(prefers-reduced-motion:reduce),print{
+ .hqp-editorial.hqp-camera-enabled [data-hqp-lens],.hqp-editorial.hqp-camera-enabled .flight-copy h2,.hqp-editorial.hqp-camera-enabled .flight-copy .flight-desc{transform:none!important;scale:none!important;translate:none!important;transition:none!important}
+}
