@@ -2466,3 +2466,12 @@ html.hqp-noir .hqp-editorial :is(.original-disclosure,.more,.rowlink):hover{colo
 /* Artwork retains its saturated rose light. */
 html.hqp-noir main.hqp-editorial{--tone:#ffc1df}
 html.hqp-noir .cinema-map,html.hqp-noir .cinema-field .cinema-map{color:#ff9fd1!important}
+/* Secondary and paired mobile controls must win against the earlier rose theme. */
+html.hqp-noir :is(.btn-secondary,.homepage-button-secondary,.nav-app-button,.hqp-mobile-nav a:nth-child(2)):not(:disabled){
+ color:#fff!important;--crystal-tint:226,229,234;--crystal-edge:#e9e9e9;
+ background:linear-gradient(153deg,#ffffff1b 0%,#ffffff08 23%,transparent 38%,#ffffff04 65%,#ffffff0e 100%),linear-gradient(0deg,#070707dd,#191919dc)!important;
+ border-color:#bdbdbd6b!important;box-shadow:inset 0 1px 0 #fff7,inset 1px 0 #fff2,inset -2px -3px 0 #0007,0 8px 18px #0007!important;
+}
+@media(hover:hover) and (pointer:fine){
+ html.hqp-noir :is(.btn-secondary,.homepage-button-secondary,.nav-app-button,.hqp-mobile-nav a:nth-child(2)):not(:disabled):hover{border-color:#f3b6d6!important;box-shadow:inset 0 1px 0 #fffb,inset 0 -1px 0 #f5a4ce88,0 8px 18px #0008!important}
+}
