@@ -5,12 +5,12 @@
   const estimateForm = '/forms/d/e/1FAIpQLSdzo8jbToiiif2oPkjOyi8aSiLxAwg5Sdrera3GPpOSqJmPLw/viewform';
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href]');
-    if (!link || typeof window.gtag !== 'function') return;
+    if (!link || typeof window.hqpTrack !== 'function') return;
     const url = new URL(link.href);
     let name;
-    if (url.hostname === 'docs.google.com' && url.pathname === estimateForm) name = 'estimate_form_open';
+    if (link.hasAttribute('data-hqp-estimate') || (url.hostname === 'docs.google.com' && url.pathname === estimateForm)) name = 'estimate_form_open';
     else if (url.hostname === 'lin.ee' && url.pathname === '/vsdXP7a') name = 'estimate_line_click';
     else if (url.protocol === 'tel:') name = 'estimate_phone_click';
-    if (name) window.gtag('event', name, { send_to: 'G-QN91EZMQR8' });
+    if (name) window.hqpTrack(name);
   }, true);
 })();
