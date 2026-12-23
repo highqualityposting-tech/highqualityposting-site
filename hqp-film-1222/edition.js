@@ -1,6 +1,105 @@
 (()=>{
 'use strict';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+/* HQP original experiences. All display state is local; no real records are submitted. */
+function fieldJourney(hero,proof,el,expandImage){
+ const stage=el('div','field-flight','<div class="field-flight-track"><div class="field-flight-stage" data-phase="0"><div class="flight-world" aria-hidden="true"><img src="/upgrade-assets/posting-wide.webp" alt="" width="1672" height="941" decoding="async"></div><div class="flight-floor" aria-hidden="true"></div><div class="flight-orbit" aria-hidden="true"></div><div class="flight-visual"><button type="button" class="flight-image-target" aria-label="画面例を拡大"><img class="flight-screen" alt="" width="1206" height="2474"></button></div><div class="flight-copy"><p class="flight-context">マンション配布の仕組み</p><h2>街から、<br>配布の記録へ。</h2><p class="flight-desc"></p></div><p class="flight-note">都市イメージ・アプリ画面例（実際の配布記録ではありません）</p><div class="flight-controls"><div class="flight-tabs" aria-label="配布工程を選択"></div><a href="#field-proof" class="flight-skip">報告の詳細・料金へ ↓</a></div></div></div></div>');
+ proof.prepend(stage);proof.querySelector('.proof-spread').id='field-proof';
+ const panel=stage.querySelector('.field-flight-stage'),track=stage.querySelector('.field-flight-track'),img=panel.querySelector('.flight-screen'),btn=panel.querySelector('.flight-image-target'),head=panel.querySelector('h2'),desc=panel.querySelector('.flight-desc');
+ const scenes=[
+ {label:'街を選ぶ',title:'街から、<br>配布の記録へ。',text:'北九州・福岡・熊本・久留米。集合住宅が広がる地域から、配布の目的と対象を決めます。',src:'',alt:''},
+ {label:'対象を絞る',title:'一棟ずつ、<br>対象を確認。',text:'分譲マンションなど条件に合わせて配布対象を絞り、ルートを設計します。',src:'app-screen-overall-mapping.png',alt:'HQPアプリの全体マッピング画面'},
+ {label:'投函を記録',title:'現場の入力が、<br>証拠になる。',text:'建物ごとの投函枚数・入力時刻・入力地点をアプリに記録します。',src:'app-screen-posting-map.png',alt:'投函タイムラインマップ'},
+ {label:'報告を見る',title:'数字だけでなく、<br>建物名まで。',text:'日報や共有URLで、実際に記録された配布内容をご確認いただけます。',src:'app-screen-daily-report-detail.png',alt:'日報詳細画面'}
+ ];
+ let active=-1;
+ const controls=scenes.map((v,i)=>{const b=el('button','flight-tab',v.label);b.type='button';panel.querySelector('.flight-tabs').append(b);b.onclick=()=>{select(i);if(!reduced.matches&&track.offsetHeight>panel.offsetHeight+10&&typeof window.scrollBy==='function'){const top=parseFloat(getComputedStyle(panel).top)||0;const r=track.getBoundingClientRect();const range=track.offsetHeight-panel.offsetHeight;window.scrollBy({top:r.top-top+range*i/(scenes.length-1),behavior:'smooth'})}};return b});
+ function select(i){if(i===active)return;active=i;const scene=scenes[i];panel.dataset.phase=String(i);head.innerHTML=scene.title;desc.textContent=scene.text;btn.hidden=!scene.src;if(scene.src){img.src=scene.src;img.alt=scene.alt;btn.onclick=()=>expandImage(scene.src,scene.alt)}else{img.removeAttribute('src');img.alt=''}controls.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));}
+ select(0);
+ track._hqpFlight=function(){if(reduced.matches||track.offsetHeight<=panel.offsetHeight+10)return;const r=track.getBoundingClientRect(),range=track.offsetHeight-panel.offsetHeight;const top=parseFloat(getComputedStyle(panel).top)||0;const t=Math.max(0,Math.min(1,(top-r.top)/Math.max(1,range)));panel.style.setProperty('--flight-z',String(1+t*.43));panel.style.setProperty('--flight-y',(-t*8)+'%');panel.style.setProperty('--orbit-y',(-t*100)+'px');select(Math.round(t*(scenes.length-1)))};
+}
+function consoleDemo(root,el){
+ root.classList.add('interactive-console');
+ const description=root.querySelector('.console-description');
+ const note=el('p','sim-notice','操作体験用の架空データです。実際の配布記録・保存・送信は行われません。');
+ const lab=el('div','sim-lab');description.querySelector('.console-next').before(lab,note);
+ const names=['サンプル棟 A','サンプル棟 B','サンプル棟 C'];
+ let chosen=new Set([0]),route=false,saved=false,shared=false,recorded=null,count='30';
+ const rail=[...root.querySelectorAll('.console-rail button')];
+ function render(){
+  const i=Math.max(0,rail.findIndex(b=>b.getAttribute('aria-pressed')==='true'));
+  const selected=[...chosen].sort().map(x=>names[x]);
+  lab.replaceChildren();
+  function text(t,cls='sim-status'){const p=el('p',cls);p.textContent=t;lab.append(p);return p}
+  function action(t,fn,disabled=false){const b=el('button','sim-action',t);b.type='button';b.disabled=disabled;b.onclick=()=>{fn();render()};lab.append(b);return b}
+  function status(t){text(t)}
+  if(i===0){
+   text('配布対象を選択','sim-label');
+   const list=el('div','sim-buildings');lab.append(list);
+   names.forEach((n,j)=>{const b=el('button','sim-building',n);b.type='button';b.setAttribute('aria-pressed',String(chosen.has(j)));b.onclick=()=>{chosen.has(j)?chosen.delete(j):chosen.add(j);route=saved=shared=false;recorded=null;render()};list.append(b)});
+   status(chosen.size+'棟を選択中');
+  }else if(i===1){
+   text(selected.length?selected.join(' → '):'先に配布対象を選択してください。','sim-route');
+   action(route?'ルート作成済み':'この建物をルートにまとめる',()=>{route=true},!chosen.size||route);
+  }else if(i===2){
+   text(route?'サンプル案件 ／ '+selected.length+'棟のルート':'先にルートを作成してください。','sim-route');
+   action(saved?'案件に保存済み':'サンプル案件に保存',()=>{saved=true},!route||saved);
+  }else if(i===3){
+   text(saved?'サンプル担当者へ割り当て':'先にサンプル案件に保存してください。','sim-route');
+   action(shared?'共有体験完了':'共有をシミュレーション',()=>{shared=true},!saved||shared);
+  }else if(i===4){
+   text(selected[0]||'配布先未選択','sim-label');
+   const L=el('label','sim-label','投函枚数（例）');L.htmlFor='hqp-sim-count';lab.append(L);
+   const input=el('input','sim-input');input.id='hqp-sim-count';input.type='number';input.min='0';input.max='999';input.step='1';input.inputMode='numeric';input.value=count;lab.append(input);
+   const b=action(recorded!==null?'記録を更新する':'投函を記録する',()=>{recorded=Number(input.value)},!shared||!Number.isInteger(Number(count))||count===''||Number(count)<0||Number(count)>999);
+   input.oninput=()=>{count=input.value;b.disabled=!shared||count===''||!Number.isInteger(Number(count))||Number(count)<0||Number(count)>999};
+   if(recorded!==null)status(recorded+'枚を記録しました（体験）');
+   if(!shared)status('先に共有の体験を完了してください。');
+  }else{
+   text('日報サンプル','sim-label');
+   const table=el('div','sim-report');
+   const label=el('span','');label.textContent=selected[0]||'対象未選択';
+   const number=el('strong','');number.textContent=recorded===null?'未入力':recorded+' 枚';table.append(label,number);lab.append(table);
+   status(recorded===null?'工程5で枚数を記録すると、ここに表示されます。':'操作した内容が報告へ反映されました。');
+   action('体験を最初からやり直す',()=>{chosen=new Set([0]);route=saved=shared=false;recorded=null;count='30';rail[0].click()});
+  }
+ }
+ rail.forEach(b=>b.addEventListener('click',render));root.querySelectorAll('.console-next button').forEach(b=>b.addEventListener('click',render));
+ render();
+}
+function studioGallery(show,craft,el){
+ show.classList.add('immersive-gallery');const stage=show.querySelector('.studio-feature-image');const image=stage.querySelector(':scope>img');image.classList.add('gallery-image');
+ const surround=el('div','gallery-surround','<span></span><span></span>');surround.setAttribute('aria-hidden','true');stage.prepend(surround);
+ const picker=el('div','gallery-picker');picker.setAttribute('aria-label','水葉のイメージを選択');stage.append(picker);
+ const items=[
+ ['庭と建物','/brand/upgrade/suiha-estate.webp','架空の宿・水葉の庭と建物'],
+ ['客室','/brand/upgrade/suiha-room.webp','架空の宿・水葉の客室'],
+ ['食事','/brand/upgrade/suiha-dining.webp','架空の宿・水葉の料理']
+ ];
+ const buttons=items.map((item,i)=>{const b=el('button','gallery-pick',item[0]);b.type='button';picker.append(b);b.onclick=()=>{image.src=item[1];image.alt=item[2];buttons.forEach((n,j)=>n.setAttribute('aria-pressed',String(i===j)));stage.dataset.gallery=String(i)};return b});buttons[0].setAttribute('aria-pressed','true');
+ const workspace=craft.querySelector('.craft-workspace');
+ const bench=el('div','design-bench','<div class="bench-visual"><div class="bench-photo"><img src="/brand/upgrade/suiha-room.webp" alt="デザインデモに使う架空の客室写真" width="1672" height="941"></div><div class="bench-page" aria-label="素材を使ったホームページの構成例"><div class="bench-page-bar"><span>水葉</span><span>宿について　客室　お食事</span></div><img src="/brand/upgrade/suiha-room.webp" alt="架空の宿の客室"><div class="bench-page-copy"><strong>静けさを、ひと晩。</strong><span>自然の光と季節を感じる宿。</span><a href="/homepage-production/demo/suiha">デザインデモを見る ↗</a></div></div></div><div class="bench-menu"><h3>一枚の写真から、<br>伝わるWebサイトへ。</h3><p>同じ素材でも、構図と文字の設計で見え方が変わります。</p><div class="bench-switch" aria-label="制作イメージを切り替え"></div><p class="bench-caption" aria-live="polite"></p></div>');
+ workspace.querySelector('.craft-progress').before(bench);
+ const states=[['素材','お預かりした素材を確認します。'],['デザイン','写真・文字・余白を組み立てた画面イメージです。'],['スマホ','小さい画面では、写真と操作を再配置します。']];
+ let bs=[];states.forEach((item,i)=>{const b=el('button','bench-button',item[0]);b.type='button';bench.querySelector('.bench-switch').append(b);b.onclick=()=>pick(i);bs.push(b)});
+ function pick(i){bench.dataset.mode=String(i);bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));bench.querySelector('.bench-caption').textContent=states[i][1]}
+ pick(1);
+}
+function depthMotion(main,hero){
+ const targets=[hero,...main.querySelectorAll('.original-module')].filter(n=>!n.classList.contains('ed-off'));
+ const flight=main.querySelector('.field-flight-track');
+ let scheduled=false;
+ const active=new Set();
+ const obs=new IntersectionObserver(entries=>{entries.forEach(e=>e.isIntersecting?active.add(e.target):active.delete(e.target));request()},{rootMargin:'180px 0px'});
+ targets.forEach(n=>obs.observe(n));
+ function update(){scheduled=false;if(reduced.matches){targets.forEach(n=>{n.style.removeProperty('--scene-shift');n.style.removeProperty('--scene-scale');n.style.removeProperty('--scene-tilt');n.style.removeProperty('--scene-open');n.style.removeProperty('--scene-door')});return}
+  const v=window.innerHeight||800;
+  active.forEach(n=>{const r=n.getBoundingClientRect();const p=Math.max(0,Math.min(1,(v-r.top)/(v+Math.min(r.height,v))));const shift=(p-.5)*65;const open=Math.max(0,Math.min(1,(v-r.top)/(v*.86)));n.style.setProperty('--scene-shift',shift+'px');n.style.setProperty('--scene-scale',String(1.02+open*.14));n.style.setProperty('--scene-tilt',((.5-p)*10)+'deg');n.style.setProperty('--scene-open',String(open));n.style.setProperty('--scene-door',String(open*92)+'%')});
+  if(flight&&active.has(flight.closest('.posting-proof')))flight._hqpFlight?.();
+ }
+ function request(){if(!scheduled){scheduled=true;requestAnimationFrame(update)}}
+ window.addEventListener('scroll',request,{passive:true});window.addEventListener('resize',request,{passive:true});reduced.addEventListener?.('change',request);request();
+}
 function init(){
  const m=document.querySelector('main');if(!m||m.classList.contains('ed'))return;
  const w=m.matches('.homepage-page'),a=document.body.matches('.brand-app'),p=!w&&!a;
@@ -58,8 +157,10 @@ function init(){
   const proof=insert(1,'posting-proof','<div class="proof-spread"><div class="proof-text"><h2>配布が終わったら、<br>建物名で確認できます。</h2><p>マンションごとの投函枚数と入力時刻。現場の記録を、お客様にも確認できる形で共有します。</p><div class="proof-switch" data-select aria-label="報告画面を選択"></div><div class="proof-explain" aria-live="polite"></div><div class="related-links"></div></div><figure class="proof-image"><button type="button" class="image-zoom" aria-label="報告画面を拡大"><img alt=""></button><figcaption>HQPアプリの画面例 · タップで拡大</figcaption></figure></div>');
   proof.querySelector('.proof-spread').prepend(proof.querySelector('h2'));
   const examples=[['日報','app-screen-daily-report-detail.png','日報詳細','棟名と投函枚数を一覧で確認。日報をPDF・Excel・共有URLでお渡しできます。'],['地図','app-screen-posting-map.png','投函タイムラインマップ','投函入力を行った地点を地図で確認。ピンはアプリに入力した時点の位置です。'],['時系列','app-screen-timeline-detail.png','投函タイムライン','勤務開始・終了と、建物ごとの投函入力履歴を時系列で確認できます。']];
-  selectable(proof,examples,0,item=>{const img=proof.querySelector('img');img.src=item[1];img.alt=item[2];proof.querySelector('.proof-explain').textContent=item[3];proof.querySelector('.image-zoom').onclick=()=>expandImage(item[1],item[2])});
+  selectable(proof,examples,0,item=>{const img=proof.querySelector('.proof-image img');img.src=item[1];img.alt=item[2];proof.querySelector('.proof-explain').textContent=item[3];proof.querySelector('.image-zoom').onclick=()=>expandImage(item[1],item[2])});
   details(proof.querySelector('.related-links'),[['配布前の設計',1],['報告資料の詳細',2],['HQPアプリの運用',3]]);
+  fieldJourney(hero,proof,el,expandImage);
+
   const fees=insert(4,'posting-rates','<div class="posting-rates-head"><h2>配布料金</h2><p>配布対象によって単価が変わります。通常配布は1,000枚から、戸建ては対象外です。</p></div><div class="rate-ledger"><div><span>分譲マンション限定</span><strong>5<small>円／枚</small></strong></div><div><span>賃貸を含む集合住宅</span><strong>7<small>円／枚</small></strong></div><div><span>個別指定マンション</span><strong>7<small>円〜／枚</small></strong></div></div><p class="rate-note">税込。個別指定は通常配布料金に＋2円〜、指定配布対象分のみ。物件数・所在地・配布条件に応じてお見積りします。</p><div class="rate-calculator"><div><label for="editorial-plan">配布対象</label><select id="editorial-plan"><option value="5" selected>分譲マンション限定</option><option value="7">賃貸を含む集合住宅</option><option value="specified">個別指定マンション</option></select></div><div><label for="editorial-count">枚数</label><input id="editorial-count" type="number" inputmode="numeric" min="1000" step="1" value="1000"></div><output aria-live="polite"></output></div><div class="related-links rates-more"></div>');
   const calculate=()=>{const count=Number(fees.querySelector('input').value),plan=fees.querySelector('select').value,value=count*(plan==='5'?5:7);fees.querySelector('output').textContent=Number.isSafeInteger(value)&&Number.isInteger(count)&&count>=1000?value.toLocaleString('ja-JP')+'円'+(plan==='specified'?'〜':'')+'（税込概算）':'1,000以上の整数を入力'};
   fees.addEventListener('input',calculate);calculate();
@@ -84,6 +185,8 @@ function init(){
   ];
   selectable(stage,steps,0,(item,i)=>{const img=stage.querySelector('img');img.src=item[1];img.alt=item[2];stage.querySelector('.console-count').textContent='工程 '+(i+1)+' / 6';stage.querySelector('.console-description h3').textContent=item[2];stage.querySelector('.console-description p').textContent=item[3];const [prev,next]=stage.querySelectorAll('.console-next button');prev.disabled=i===0;next.disabled=i===5;prev.onclick=()=>stage.querySelectorAll('[data-select] button')[i-1]?.click();next.onclick=()=>stage.querySelectorAll('[data-select] button')[i+1]?.click();stage.querySelector('.image-zoom').onclick=()=>expandImage(item[1],item[2])});
   details(stage.querySelector('.related-links'),[['全アプリ画面を見る',1],['配布管理の課題',2],['地図・ルートの基本機能',3]]);
+  consoleDemo(stage,el);
+
   const operations=insert(4,'app-operations','<h2>現場と管理者が見る、同じ記録。</h2><div class="operation-strip"><div><span>配布前</span><h3>ルートを決める</h3></div><div><span>配布中</span><h3>記録を残す</h3></div><div><span>配布後</span><h3>日報で共有</h3></div></div><div class="related-links"></div>');
   details(operations.querySelector('.related-links'),[['配布前・中・後の機能',4],['業種別の使い方',5],['6工程の詳細',6]]);
   const team=insert(7,'app-team','<div class="team-head"><h2>1人で使うか、会社で使うか。</h2><p>必要な権限と機能を、運用規模から比較してください。新規利用の受付は休止中です。</p></div><div class="team-matrix"><div><strong>1人</strong><span>LIGHT</span><p>個人・小規模運用</p></div><div><strong>5人</strong><span>STARTER</span><p>少人数チーム想定</p></div><div><strong>20人</strong><span>STANDARD</span><p>本格運用想定</p></div><div><strong>100人</strong><span>PRO</span><p>大規模運用想定</p></div></div><div class="related-links"></div>');
@@ -100,9 +203,12 @@ function init(){
   const works=insert(2,'studio-works','<h2>自分たちが運営するWebサイト。</h2><div class="studio-work-grid"><a href="https://www.highqualityposting.jp/"><img src="https://www.highqualityposting.jp/upgrade-assets/posting-wide.webp" alt="HQPポスティングサイトのブランドビジュアル"><span>ポスティング事業 <b>↗</b></span></a><a href="https://www.highqualityposting.jp/hqp-app.html"><img src="https://www.highqualityposting.jp/upgrade-assets/app-wide.webp" alt="HQPアプリサイトのブランドビジュアル"><span>自社開発アプリ <b>↗</b></span></a></div>');
   const craft=insert(2,'studio-craft','<div class="craft-intro"><h2>最初のデザインで、<br>妥協しない。</h2><p>方向性が決まってから本制作へ進みます。最初のイメージ調整は通常修正の回数に含めません。</p></div><div class="craft-numbers"><div><strong>3<span>案</span></strong><p>初稿デザインをご提案</p></div><div><strong>無制限</strong><p>方向性確定までのすり合わせ</p></div></div><div class="craft-workspace"><h3>素材のやり取りも、制作の進み具合も、専用ページで。</h3><div class="craft-progress"><span>素材提出</span><span>初稿確認</span><span>修正</span><span>最終承認</span><span>公開</span></div><div class="related-links"></div></div>');
   details(craft.querySelector('.related-links'),[['お客様専用ページの仕組み',2],['制作費に含まれる内容',3],['業種別の掲載内容',4],['こんな方に向いています',5],['制作の7工程',6]]);
+  studioGallery(show,craft,el);
+
   const price=insert(7,'studio-price','<div><h2>ホームページ制作費</h2><strong class="studio-price-number">88,000<span>円（税込）</span></strong><p>前金44,000円、最終承認後に44,000円。初稿3案と、方向性確定までの無制限のすり合わせを含みます。</p><p>方向性確定後の通常修正は'+m.dataset.includedRevisions+'回まで無料です。</p><a class="homepage-button homepage-button-primary" href="#apply">制作について相談する</a></div><div class="related-links"></div>');
   details(price.querySelector('.related-links'),[['料金の内訳',7],['公開後の維持費・管理費',8],['修正と管理の条件',9],['よくある質問',10]]);
  }
+ if(typeof window.addEventListener==='function'&&typeof IntersectionObserver==='function')depthMotion(m,hero);
  if(isReview){
   for(const link of m.querySelectorAll('a[href]')){
    const url=new URL(link.getAttribute('href'),location.href);
