@@ -16,7 +16,7 @@ function fieldJourney(hero,proof,el,expandImage){
  const controls=scenes.map((v,i)=>{const b=el('button','flight-tab',v.label);b.type='button';panel.querySelector('.flight-tabs').append(b);b.onclick=()=>{select(i);if(!reduced.matches&&track.offsetHeight>panel.offsetHeight+10&&typeof window.scrollBy==='function'){const top=parseFloat(getComputedStyle(panel).top)||0;const r=track.getBoundingClientRect();const range=track.offsetHeight-panel.offsetHeight;window.scrollBy({top:r.top-top+range*i/(scenes.length-1),behavior:'smooth'})}};return b});
  function select(i){if(i===active)return;active=i;const scene=scenes[i];panel.dataset.phase=String(i);head.innerHTML=scene.title;desc.textContent=scene.text;btn.hidden=!scene.src;if(scene.src){img.src=scene.src;img.alt=scene.alt;btn.onclick=()=>expandImage(scene.src,scene.alt)}else{img.removeAttribute('src');img.alt=''}controls.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));}
  select(0);
- track._hqpFlight=function(){if(reduced.matches||track.offsetHeight<=panel.offsetHeight+10)return;const r=track.getBoundingClientRect(),range=track.offsetHeight-panel.offsetHeight;const top=parseFloat(getComputedStyle(panel).top)||0;const t=Math.max(0,Math.min(1,(top-r.top)/Math.max(1,range)));const pos=t*(scenes.length-1),phase=Math.round(pos),progress=1-Math.min(1,Math.abs(pos-phase)*2),focus=progress*progress*(3-2*progress),small=window.innerWidth<768;panel.style.setProperty('--flight-z',String(1.06+t*.72));panel.style.setProperty('--flight-y',(-t*10)+'%');panel.style.setProperty('--orbit-y',(-t*140)+'px');panel.style.setProperty('--flight-title-z',(-(1-focus)*(small?250:410)).toFixed(1)+'px');panel.style.setProperty('--flight-device-z',(-(1-focus)*(small?320:500)).toFixed(1)+'px');panel.style.setProperty('--flight-focus',focus.toFixed(4));select(phase)};
+ track._hqpFlight=function(lag=0){if(reduced.matches||track.offsetHeight<=panel.offsetHeight+10)return;const r=track.getBoundingClientRect(),range=track.offsetHeight-panel.offsetHeight;const top=parseFloat(getComputedStyle(panel).top)||0;const t=Math.max(0,Math.min(1,(top-r.top-lag)/Math.max(1,range)));const pos=t*(scenes.length-1),phase=Math.round(pos),progress=1-Math.min(1,Math.abs(pos-phase)*2),focus=progress*progress*(3-2*progress),small=window.innerWidth<768;panel.style.setProperty('--flight-z',String(1.06+t*.72));panel.style.setProperty('--flight-y',(-t*10)+'%');panel.style.setProperty('--orbit-y',(-t*140)+'px');panel.style.setProperty('--flight-title-z',(-(1-focus)*(small?170:280)).toFixed(1)+'px');panel.style.setProperty('--flight-device-z',(-(1-focus)*(small?260:430)).toFixed(1)+'px');panel.style.setProperty('--flight-focus',focus.toFixed(4));select(phase)};
 }
 function consoleDemo(root,el){
  root.classList.add('interactive-console');
@@ -130,20 +130,20 @@ function cameraSubjects(main,hero,request){
   return {top:y-(window.scrollY||0),height:n.offsetHeight||n.getBoundingClientRect().height};
  }
  function clear(){subjects.forEach((_,n)=>props.forEach(k=>n.style.removeProperty(k)))}
- function update(v,small){
+ function update(v,small,lag=0){
   if(reduced.matches){clear();return}
   const rects=[];
   visible.forEach(n=>{const item=subjects.get(n);if(!n.isConnected||!n.getClientRects().length||n.closest('.ed-off'))return;const r=layoutRect(n,item.anchor,item.role);if(r.height>0)rects.push([n,item.role,r])});
-  const ranges={title:small?290:455,copy:small?100:165,number:small?315:500,plane:small?350:555,image:small?360:570,cover:0};
+  const ranges={title:small?205:340,copy:small?65:110,number:small?315:500,plane:small?350:555,image:small?360:570,cover:0};
   rects.forEach(([n,role,r])=>{
-   const p=unit((v-r.top)/(v+r.height));
+   const p=unit((v-r.top-lag)/(v+r.height));
    // Reach full-size in the center reading zone; recede only as the subject leaves.
    const enter=smooth((p-.015)/.455),exit=smooth((p-.69)/.31);
    const near=enter*(1-.83*exit),far=1-near;
    const max=role==='cover'?0:ranges[role];
-   const direction=p<.48?1:-1;
+   const direction=Math.cos(Math.PI*p);
    const y=direction*far*Math.min(r.height*.10,role==='copy'?9:small?19:34);
-   const pitch=role==='title'||role==='number'?-direction*far*(small?3:6):role==='plane'||role==='image'?-direction*far*(small?5:10):0;
+   const pitch=role==='plane'||role==='image'?-direction*far*(small?4:7):0;
    const yaw=role==='plane'||role==='image'?direction*far*(small?4:8):0;
    const cover=1.10+near*(small?.45:.58);
    const values={'--lens-z':(-max*far).toFixed(2)+'px','--lens-y':y.toFixed(2)+'px','--lens-pitch':pitch.toFixed(2)+'deg','--lens-yaw':yaw.toFixed(2)+'deg','--lens-cover':cover.toFixed(4),'--lens-focus':near.toFixed(4)};
@@ -176,21 +176,26 @@ function depthMotion(main,hero){
  // Follow the shorter subscenes rather than treating an entire long sticky region as one.
  for(const n of main.querySelectorAll('.proof-spread,.studio-feature-caption'))backdrop(n,n.matches('.proof-spread')?'record':'caption');
  main.classList.add('hqp-depth-enabled');
- let scheduled=false;
+ let scheduled=false,previous=0,tracked=window.scrollY||0;
  const active=new Set();
  const observe=new IntersectionObserver(entries=>{entries.forEach(e=>e.isIntersecting?active.add(e.target):active.delete(e.target));request()},{rootMargin:'160px 0px'});
  targets.forEach(n=>observe.observe(n));
  const vars=['--scene-shift','--scene-scale','--scene-tilt','--scene-open','--scene-door','--depth-far-y','--depth-near-y','--depth-mid-y','--depth-scale','--depth-lift','--depth-yaw','--depth-pitch','--depth-angle','--depth-aperture','--depth-focus','--depth-energy'];
  const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
- function update(){
+ function update(now){
   scheduled=false;
-  if(reduced.matches){targets.forEach(n=>vars.forEach(v=>n.style.removeProperty(v)));camera.clear();return}
+  const actual=window.scrollY||0,stamp=Number.isFinite(now)?now:previous+16.667;
+  const dt=previous?Math.max(8,Math.min(48,stamp-previous)):16.667;previous=stamp;
+  tracked+= (actual-tracked)*(1-Math.exp(-dt/78));
+  if(Math.abs(actual-tracked)<.45)tracked=actual;
+  const lag=Math.max(-140,Math.min(140,actual-tracked));
+  if(reduced.matches){tracked=actual;targets.forEach(n=>vars.forEach(v=>n.style.removeProperty(v)));camera.clear();return}
   const v=window.innerHeight||800,small=window.innerWidth<768;
   const distance=small?86:158;
   // Read every active bounding box before changing CSS, avoiding sync layout thrash.
   const rects=[...active].filter(n=>n.getClientRects().length).map(n=>[n,n.getBoundingClientRect()]);
   rects.forEach(([n,r])=>{
-   const p=clamp((v-r.top)/(v+r.height),0,1);
+   const p=clamp((v-r.top-lag)/(v+r.height),0,1);
    const t=p*2-1,focus=Math.sin(Math.PI*p);
    const opening=clamp((v-r.top)/(v*.86),0,1);
    const shift=t*(small?32:50);
@@ -206,8 +211,9 @@ function depthMotion(main,hero){
    };
    for(const [key,val] of Object.entries(values))n.style.setProperty(key,val);
   });
-  camera.update(v,small);
-  if(flight&&active.has(flight.closest('.posting-proof')))flight._hqpFlight?.();
+  camera.update(v,small,lag);
+  if(flight&&active.has(flight.closest('.posting-proof')))flight._hqpFlight?.(lag);
+  if(Math.abs(actual-tracked)>.45)request();
  }
  function request(){if(!scheduled){scheduled=true;requestAnimationFrame(update)}}
  const camera=cameraSubjects(main,hero,request);
@@ -215,6 +221,52 @@ function depthMotion(main,hero){
  reduced.addEventListener?.('change',request);
  request();
 }
+/* Three original motion films, independent of the existing body atmosphere.
+   Never wait for video playback to reveal the content. */
+function noirArt(main,hero,mode){
+ const root=document.documentElement,tag='hqp-noir';
+ root.classList.add(tag);root.dataset.noirMode=mode;
+ const video=document.createElement('video');
+ video.className='noir-top-film';video.setAttribute('aria-hidden','true');
+ video.setAttribute('muted','');video.muted=true;video.defaultMuted=true;
+ video.setAttribute('playsinline','');video.playsInline=true;video.loop=true;video.preload='metadata';
+ video.poster='/hqp-film-1222/noir/'+mode+'-top.webp';
+ video.src='/hqp-film-1222/noir/'+mode+'-top.mp4';
+ hero.prepend(video);
+ // Real titles remain semantic and in the flow. Section rhythm varies deliberately.
+ const compositions={
+  post:['right','left','center','right','left','center'],
+  app:['left','right','center','left','right','center'],
+  web:['center','left','right','center','right','left']
+ };
+ let index=0;
+ for(const n of main.querySelectorAll('section.exp .section-head h2,section.exp .homepage-section-head h2,section.exp>h2')){
+  if(n.closest(hero.tagName+'.hero,.homepage-hero'))continue;
+  n.dataset.noirComposition=compositions[mode][index++%6];
+ }
+ const scenes={
+  post:{'.proof-spread>h2':'right','.posting-rates-head h2':'left','.posting-local h2':'right','.posting-about h2':'center', '#contact .section-head h2':'center'},
+  app:{'.app-console-head h2':'left','.app-operations>h2':'right','.team-head h2':'center','.app-support>h2':'left','#app-apply .section-head h2':'right'},
+  web:{'.studio-feature-caption h3':'right','.studio-works h2':'left','.craft-intro h2':'right','.craft-workspace>h3':'center','.studio-price h2':'left','#apply .homepage-section-head h2':'center'}
+ };
+ Object.entries(scenes[mode]).forEach(([selector,placement])=>main.querySelectorAll(selector).forEach(n=>n.dataset.noirComposition=placement));
+ let inView=true,shown=false;
+ function sync(){
+  if(!hero.isConnected){video.pause();return}
+  const opened=!root.hasAttribute('data-hqp-opening')&&!root.hasAttribute('data-first-curtain');
+  if(opened&&!shown){shown=true;hero.classList.add('noir-title-ready')}
+  if(opened&&inView&&!reduced.matches&&!document.hidden){
+   if(video.paused)video.play().catch(()=>{});
+  }else video.pause();
+ }
+ const gate=new MutationObserver(sync);gate.observe(root,{attributes:true,attributeFilter:['data-hqp-opening','data-first-curtain']});
+ const observer=new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;sync()},{rootMargin:'100px 0px'});
+ observer.observe(hero);
+ document.addEventListener('visibilitychange',sync);reduced.addEventListener?.('change',sync);
+ video.addEventListener('playing',()=>hero.classList.add('noir-film-playing'));
+ sync();
+}
+
 function init(){
  const m=document.querySelector('main');if(!m||m.classList.contains('ed'))return;
  const w=m.matches('.homepage-page'),a=document.body.matches('.brand-app'),p=!w&&!a;
@@ -323,7 +375,10 @@ function init(){
   const price=insert(7,'studio-price','<div><h2>ホームページ制作費</h2><strong class="studio-price-number">88,000<span>円（税込）</span></strong><p>前金44,000円、最終承認後に44,000円。初稿3案と、方向性確定までの無制限のすり合わせを含みます。</p><p>方向性確定後の通常修正は'+m.dataset.includedRevisions+'回まで無料です。</p><a class="homepage-button homepage-button-primary" href="#apply">制作について相談する</a></div><div class="related-links"></div>');
   details(price.querySelector('.related-links'),[['料金の内訳',7],['公開後の維持費・管理費',8],['修正と管理の条件',9],['よくある質問',10]]);
  }
- if(typeof window.addEventListener==='function'&&typeof IntersectionObserver==='function')depthMotion(m,hero);
+ if(typeof window.addEventListener==='function'&&typeof IntersectionObserver==='function'){
+  if(typeof MutationObserver==='function')noirArt(m,hero,p?'post':a?'app':'web');
+  depthMotion(m,hero);
+ }
  if(isReview){
   for(const link of m.querySelectorAll('a[href]')){
    const url=new URL(link.getAttribute('href'),location.href);
