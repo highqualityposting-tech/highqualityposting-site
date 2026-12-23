@@ -21,7 +21,7 @@ function fieldJourney(hero,proof,el,expandImage){
 function consoleDemo(root,el){
  root.classList.add('interactive-console');
  const description=root.querySelector('.console-description');
- const note=el('p','sim-notice','操作体験用の架空データです。実際の配布記録・保存・送信は行われません。');
+ const note=el('p','sim-notice','画面例は実際のアプリの画像です。操作体験は架空データを使用し、実際の記録・保存・送信は行いません。');
  const lab=el('div','sim-lab');description.querySelector('.console-next').before(lab,note);
  const names=['サンプル棟 A','サンプル棟 B','サンプル棟 C'];
  let chosen=new Set([0]),route=false,saved=false,shared=false,recorded=null,count='30';
@@ -30,9 +30,10 @@ function consoleDemo(root,el){
   const i=Math.max(0,rail.findIndex(b=>b.getAttribute('aria-pressed')==='true'));
   const selected=[...chosen].sort().map(x=>names[x]);
   lab.replaceChildren();
+  const label=el('p','sim-panel-label','サンプル操作');lab.append(label);
   function text(t,cls='sim-status'){const p=el('p',cls);p.textContent=t;lab.append(p);return p}
   function action(t,fn,disabled=false){const b=el('button','sim-action',t);b.type='button';b.disabled=disabled;b.onclick=()=>{fn();render()};lab.append(b);return b}
-  function status(t){text(t)}
+  function status(t){text(t).setAttribute('role','status')}
   if(i===0){
    text('配布対象を選択','sim-label');
    const list=el('div','sim-buildings');lab.append(list);
@@ -40,13 +41,13 @@ function consoleDemo(root,el){
    status(chosen.size+'棟を選択中');
   }else if(i===1){
    text(selected.length?selected.join(' → '):'先に配布対象を選択してください。','sim-route');
-   action(route?'ルート作成済み':'この建物をルートにまとめる',()=>{route=true},!chosen.size||route);
+   action(route?'ルート作成済み':'ルートを作成する',()=>{route=true},!chosen.size||route);
   }else if(i===2){
    text(route?'サンプル案件 ／ '+selected.length+'棟のルート':'先にルートを作成してください。','sim-route');
-   action(saved?'案件に保存済み':'サンプル案件に保存',()=>{saved=true},!route||saved);
+   action(saved?'案件に保存済み':'案件に保存する',()=>{saved=true},!route||saved);
   }else if(i===3){
    text(saved?'サンプル担当者へ割り当て':'先にサンプル案件に保存してください。','sim-route');
-   action(shared?'共有体験完了':'共有をシミュレーション',()=>{shared=true},!saved||shared);
+   action(shared?'共有体験完了':'共有を試す',()=>{shared=true},!saved||shared);
   }else if(i===4){
    text(selected[0]||'配布先未選択','sim-label');
    const L=el('label','sim-label','投函枚数（例）');L.htmlFor='hqp-sim-count';lab.append(L);
@@ -64,7 +65,7 @@ function consoleDemo(root,el){
    action('体験を最初からやり直す',()=>{chosen=new Set([0]);route=saved=shared=false;recorded=null;count='30';rail[0].click()});
   }
  }
- rail.forEach(b=>b.addEventListener('click',render));root.querySelectorAll('.console-next button').forEach(b=>b.addEventListener('click',render));
+ rail.forEach(b=>b.addEventListener('click',render));
  render();
 }
 function studioGallery(show,craft,el){
@@ -341,7 +342,7 @@ function init(){
   const spotlight=hero.querySelector('.app-mobile-lead');if(spotlight){spotlight.querySelector('figcaption').textContent='HQPアプリ 実際のマップ画面';hero.querySelector('.hero-grid').prepend(spotlight)}
   compact('.trial-panel,.hero-proof-grid,.visual-shell,.hero-lead','ご利用条件・アプリの概要','.hero-actions');
   title(S[1],'その他のアプリ画面');title(S[2],'配布管理で起こる課題');title(S[4],'配布前・配布中・配布後の機能');title(S[5],'利用する業種');title(S[6],'ルート作成から報告までの6工程');title(S[7],'無料機能');title(S[8],'有料機能');title(S[10],'チーム規模別のプラン');title(S[13],'無料体験・更新条件');
-  const stage=insert(1,'app-console','<div class="app-console-head"><h2>配布の仕事を、画面で追う。</h2><p>操作を選ぶと、対応するHQPアプリの画面が表示されます。</p></div><div class="console-shell"><div class="console-rail" data-select aria-label="業務工程"></div><figure class="console-visual"><button type="button" class="image-zoom" aria-label="アプリ画面を拡大"><img alt=""></button><figcaption>HQPアプリの画面例 · タップで拡大</figcaption></figure><div class="console-description" aria-live="polite"><span class="console-count"></span><h3></h3><p></p><div class="console-next"><button type="button">前へ</button><button type="button">次へ</button></div></div></div><div class="related-links app-next-links"></div>');
+  const stage=insert(1,'app-console','<div class="app-console-head"><h2>画面を見ながら、配布管理を体験。</h2><p>6工程から選ぶと、実際のアプリ画面例とサンプル操作が切り替わります。<br>画面例を見ながら、操作の流れを試してください。</p></div><div class="console-shell"><div class="console-rail" data-select aria-label="業務工程"></div><figure class="console-visual"><figcaption><strong class="console-screen-label">実際のアプリ画面例</strong><span class="console-screen-name"></span></figcaption><button type="button" class="image-zoom" aria-label="アプリ画面を拡大"><img alt=""><span class="console-zoom-label">画面を拡大 ↗</span></button></figure><div class="console-description"><div class="console-step-context" aria-live="polite" aria-atomic="true"><span class="console-count"></span><h3></h3><p></p></div><div class="console-next"><button type="button">前へ</button><button type="button">次へ</button></div></div></div><div class="related-links app-next-links"></div>');
   const steps=[
    ['建物を探す','app-screen-overall-mapping.png','地図から対象の建物を探す','分譲・賃貸などを地図で確認。検索や条件フィルターで配布対象を絞り込めます。'],
    ['ルートを作る','app-screen-favorite-route.png','配布対象をルートにまとめる','対象建物を選び、配布ルートを保存。繰り返し利用するルートも管理できます。'],
@@ -350,7 +351,40 @@ function init(){
    ['現場で入力','app-screen-delivery-map.png','建物ごとに投函枚数を入力','入力時の時刻・位置を記録し、配布の進捗も確認できます。'],
    ['結果を報告','app-screen-daily-report-detail.png','入力した記録を報告へ','日報・タイムラインを確認し、PDF・Excel・共有URLで外部へ報告できます。']
   ];
-  selectable(stage,steps,0,(item,i)=>{const img=stage.querySelector('img');img.src=item[1];img.alt=item[2];stage.querySelector('.console-count').textContent='工程 '+(i+1)+' / 6';stage.querySelector('.console-description h3').textContent=item[2];stage.querySelector('.console-description p').textContent=item[3];const [prev,next]=stage.querySelectorAll('.console-next button');prev.disabled=i===0;next.disabled=i===5;prev.onclick=()=>stage.querySelectorAll('[data-select] button')[i-1]?.click();next.onclick=()=>stage.querySelectorAll('[data-select] button')[i+1]?.click();stage.querySelector('.image-zoom').onclick=()=>expandImage(item[1],item[2])});
+  const screenNames=['全体マッピング','お気に入りルート','お気に入りルート（案件整理の例）','管理者ページ','投函入力','日報詳細'];
+  const context=stage.querySelector('.console-step-context');
+  const stepImage=stage.querySelector('.console-visual img');
+  const imageButton=stage.querySelector('.console-visual .image-zoom');
+  let currentStep=-1;
+  selectable(stage,steps,0,(item,i)=>{
+   const changed=currentStep!==-1&&currentStep!==i;currentStep=i;
+   stage.dataset.consoleStep=String(i+1);
+   stepImage.src=item[1];stepImage.alt=screenNames[i]+'のアプリ画面例';
+   stage.querySelector('.console-screen-name').textContent=screenNames[i];
+   context.querySelector('.console-count').textContent='工程 '+(i+1)+' / '+steps.length+'　'+item[0];
+   context.querySelector('h3').textContent=item[2];context.querySelector('p').textContent=item[3];
+   const [prev,next]=stage.querySelectorAll('.console-next button');
+   prev.disabled=i===0;next.disabled=i===steps.length-1;
+   prev.textContent=i===0?'前へ':'← '+steps[i-1][0];
+   next.textContent=i===steps.length-1?'全工程を表示済み':steps[i+1][0]+' →';
+   prev.setAttribute('aria-label',i===0?'前の工程はありません':'前の工程：'+steps[i-1][0]);
+   next.setAttribute('aria-label',i===steps.length-1?'最後の工程です':'次の工程：'+steps[i+1][0]);
+   imageButton.setAttribute('aria-label',screenNames[i]+'の画面例を拡大');
+   imageButton.onclick=()=>expandImage(item[1],screenNames[i]+'のアプリ画面例');
+   // On a phone, a step change brings the explanation, complete picture and sample controls back into view.
+   // Merely tapping a sample control never moves the scroll position.
+   if(changed&&matchMedia('(max-width: 767px)').matches)requestAnimationFrame(()=>{
+    const r=context.getBoundingClientRect();
+    const header=document.querySelector('.topbar');
+    const top=header?header.getBoundingClientRect().bottom:72;
+    if(r.top<top+6||r.top>window.innerHeight*.36)context.scrollIntoView({block:'start',behavior:reduced.matches?'auto':'smooth'});
+   });
+  });
+  const stepTabs=[...stage.querySelectorAll('.console-rail button')];
+  stepTabs.forEach((b,i)=>b.dataset.step=String(i+1));
+  const [prevStep,nextStep]=stage.querySelectorAll('.console-next button');
+  prevStep.onclick=()=>stepTabs[currentStep-1]?.click();
+  nextStep.onclick=()=>stepTabs[currentStep+1]?.click();
   details(stage.querySelector('.related-links'),[['全アプリ画面を見る',1],['配布管理の課題',2],['地図・ルートの基本機能',3]]);
   consoleDemo(stage,el);
 
