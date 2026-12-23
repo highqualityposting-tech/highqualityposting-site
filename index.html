@@ -10,11 +10,21 @@ html[data-first-curtain] body::after,html[data-hqp-opening] body::after,html[dat
  content:""!important;position:fixed!important;inset:0!important;background:#000!important;opacity:1!important;pointer-events:none!important;z-index:2147482999!important;transform:translateZ(0)}
 html[data-hqp-reveal]:not([data-hqp-opening]) body::after{opacity:0!important;transition:opacity .38s ease!important}
 </style><script>(()=>{const root=document.documentElement;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-if(!location.hash)history.scrollRestoration='manual';
-let token=0,initial=true;
+const navType=performance.getEntriesByType?.('navigation')?.[0]?.type;
+const positionKey='hqp-public-reading:'+location.pathname.replace(/\/$/,'');
+let previousY=0;try{previousY=Number(sessionStorage.getItem(positionKey)||0)}catch{}
+const returning=navType==='back_forward'||(navType==='reload'&&previousY>96)||!!location.hash;
+let lastY=returning?previousY:0,lastSave=0;
+function rememberReading(){try{sessionStorage.setItem(positionKey,String(lastY))}catch{}}
+addEventListener('scroll',()=>{lastY=Math.max(0,window.scrollY||0);const now=Date.now();if(now-lastSave>250){lastSave=now;rememberReading()}},{passive:true});
+addEventListener('pagehide',rememberReading);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rememberReading()});
+if(!returning)rememberReading();
+if(returning){root.setAttribute('data-hqp-resume','');return;}
+let token=0;
 function cover(){token++;root.removeAttribute('data-hqp-reveal');root.setAttribute('data-first-curtain','');}
-function reveal(){const id=++token;if(initial&&!location.hash)window.scrollTo({top:0,behavior:'instant'});initial=false;
-requestAnimationFrame(()=>requestAnimationFrame(()=>{if(id!==token)return;
+function reveal(){const id=++token;if(root.hasAttribute('data-hqp-resume')||document.hidden){root.removeAttribute('data-hqp-reveal');root.removeAttribute('data-first-curtain');return;}
+requestAnimationFrame(()=>requestAnimationFrame(()=>{if(id!==token||root.hasAttribute('data-hqp-resume')||document.hidden)return;
 root.setAttribute('data-hqp-reveal','');root.removeAttribute('data-first-curtain');
 setTimeout(()=>{if(id===token)root.removeAttribute('data-hqp-reveal')},500)}))}
 cover();
@@ -46,6 +56,13 @@ setTimeout(()=>{if(root.hasAttribute('data-first-curtain')&&!root.hasAttribute('
     if(savedFocus?.isConnected)savedFocus.focus({preventScroll:true});savedFocus=null;
     if(notify&&wasOpen)dispatchEvent(new Event('hqp-opening-cancel'));
   }
+  const publicPage=true;
+  function suspend(){
+    if(!publicPage)return;
+    root.setAttribute('data-hqp-resume','');
+    if(state!=='closed')close(true);
+    root.removeAttribute('data-first-curtain');root.removeAttribute('data-hqp-reveal');
+  }
   function deadline(){clearTimeout(timer);if(!document.hidden&&state!=='closed')timer=setTimeout(()=>close(true),state==='pending'?12000:22000);}
   function begin(){
     if(media.matches){close(true);return false;}
@@ -66,12 +83,11 @@ setTimeout(()=>{if(root.hasAttribute('data-first-curtain')&&!root.hasAttribute('
     else if(!shell()?.contains(event.target)){event.preventDefault();event.stopImmediatePropagation()}
   },true);
   document.addEventListener('focusin',event=>{if(state==='pending'&&!shell()?.contains(event.target))button()?.focus({preventScroll:true})});
-  document.addEventListener('visibilitychange',deadline);
-  addEventListener('pageshow',event=>{if(event.persisted)begin()});
-  // Prepare the cached document before its next restored paint. Renderer cleanup runs first.
-  addEventListener('pagehide',()=>queueMicrotask(()=>begin()));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else deadline()});
+  addEventListener('pageshow',event=>{if(event.persisted)suspend()});
+  addEventListener('pagehide',suspend);
   media.addEventListener('change',()=>{if(media.matches)close(true)});
-  begin();
+  if(!root.hasAttribute('data-hqp-resume'))begin();
 })();</script>
   <script defer src="/estimate-analytics.js"></script>
   <script defer src="/hqp-analytics.js"></script>

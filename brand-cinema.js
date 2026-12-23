@@ -26,7 +26,7 @@
   async function play(manual=false){
     const gate=window.hqpOpening;
     if(active||pending||media.matches||!gate)return;
-    if(manual)gate.begin();
+    if(manual&&!gate.begin())return;
     if(gate.state!=='pending')return;
     pending=true;const id=++request;
     try{
@@ -45,9 +45,9 @@
   skip.addEventListener('click',finish);replay.addEventListener('click',()=>play(true));
   layer.addEventListener('keydown',e=>{if(e.key==='Escape')finish();if(e.key==='Tab'){e.preventDefault();skip.focus()}});
   function attempt(){if(attempted||document.hidden)return;attempted=true;if(window.hqpOpening?.state==='pending')play();}
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)restore();else attempt()});
-  addEventListener('pagehide',()=>{++request;pending=false;if(active)restore()});
-  addEventListener('pageshow',e=>{if(e.persisted){attempted=false;attempt()}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){attempted=true;if(active||pending)restore()}else attempt()});
+  addEventListener('pagehide',()=>{attempted=true;if(active||pending)restore()});
+  addEventListener('pageshow',e=>{if(e.persisted){attempted=true;if(active||pending)restore()}});
   media.addEventListener('change',()=>{replay.hidden=media.matches;if(media.matches&&active)restore()});replay.hidden=media.matches;
   attempt();
 })();
