@@ -68,7 +68,7 @@ if(index<0)return;
 el('g').textContent=level?'高校2年生':'高校1年生';el('s').textContent=subject?'英語':'数学';
 el('p').textContent=data[subject][index+1][0];el('q').textContent=el('question').textContent;
 el('key').textContent=(subject?['主語は The book、動詞は made。間にある語句を一度隠して読んでみよう。','you lent me は直前の book を説明しているよ。元の文 You lent me the book. に戻してみよう。','make ＋ 人 ＋ 動詞の原形。smile を laugh に替えて、意味の違いも考えてみよう。']:['x の係数 −6 の半分は −3。かっこを展開して、真ん中の項を見比べてみよう。','(x − 3)² を展開すると定数は 9。9 から 4 に戻すには、いくつ引く？','x − 3 が 0 になるのは x = 3 のとき。ここで y は最小の −5 になるよ。'])[index];
-el('guide').textContent=(level?'高3になる前に、':'文理を決める前に、')+(subject?'学校の長文でも、主語と動詞を見失った一文に線を引いておこう。':'自分のノートでも、説明なしでは進めなかった式に丸をつけておこう。');
+el('guide').textContent=(level?'高3になる前に、':'文理を決める前に、')+(subject?'教科書で主語と動詞を見失った文にも線を引こう。':'ノートで手が止まった式にも丸をつけよう。');
 el('choose').hidden=true;el('result').hidden=false;showWork()};
 function edit(){el('choose').hidden=false;el('result').hidden=true;showWork()}
 el('back').onclick=edit;setGrade(0);subjectChange(0)
